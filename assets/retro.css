@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{
   margin:0; padding:10px;
   background:#000033 radial-gradient(#ffffff 1px, transparent 1.5px) 0 0/46px 46px;
