@@ -1,15 +1,12 @@
-NAZO.FC site package
+NAZO.FC
 
-Folder structure:
-- index.html (modern top)
-- member.html / diary.html / gallery.html / bbs.html / links.html / contact.html (modern pages)
-- retro.html (2008-style revival page)
-- assets/style.css (shared styles for modern pages)
-- assets/site.js (shared JS: drawer + BBS auto-numbering and fake posts)
-- assets/retro.css (retro-only styles)
+- index.html   TOP（キリ番カウンター）
+- about.html   このサイトについて（作った理由）
+- member / diary / gallery / bbs / links .html
+- retro.html   旧URL用。TOPへ転送するだけ
+- assets/retro.css   全ページ共通の見た目
+- assets/config.js   掲示板とカウンターの保存先（Firebase のプロジェクト ID）
+- assets/site.js     カウンターと掲示板の動き
+- firestore.rules    Firebase に貼るルール（変更したら管理画面にも貼り直す）
 
-How to preview locally:
-1) Open index.html in a browser.
-2) For stricter browsers, run a local server:
-   - python -m http.server 8000
-   - then open http://localhost:8000/index.html
+手元で見る: python -m http.server 8000 → http://localhost:8000/

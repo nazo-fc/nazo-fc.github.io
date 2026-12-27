@@ -5,79 +5,47 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>GALLERY | NAZO.FC</title>
   <meta name="description" content="NAZO.FC ギャラリー" />
-  <link rel="stylesheet" href="./assets/style.css" />
-  
+  <link rel="stylesheet" href="./assets/retro.css" />
 </head>
-
 <body>
-  <header>
-    <div class="nav" aria-label="メインナビゲーション">
-      <a class="brand" href="./index.html" aria-label="NAZO.FC トップへ">
-        <div class="logo" aria-hidden="true"></div>
-        <div>
-          NAZO.FC
-          <small>～11時の奇跡～</small>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./index.html">NAZO.FC</a>
+      <p>～11時の奇跡～</p>
+    </header>
+    <div class="marquee"><p>ようこそ NAZO.FC へ！！　キリ番を踏んだ人はBBSに報告してね（踏み逃げ禁止）　荒らしは“フィジ”　今、この瞬間もNAZO.FCの面々は頑張っている。</p></div>
+    <div class="frame">
+      <nav aria-label="メニュー">
+        <h2>MENU</h2>
+        <ul>
+          <li><a href="./index.html">TOP</a></li>
+          <li><a href="./about.html">このサイトについて</a></li>
+          <li><a href="./member.html">MEMBER</a></li>
+          <li><a href="./diary.html">DIARY</a></li>
+          <li><b>GALLERY</b></li>
+          <li><a href="./bbs.html">BBS</a></li>
+          <li><a href="./links.html">LINK</a></li>
+          <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSdJfVYjsLhg458SeydRmBHbdC0OBao0xO8pde5IC4UVlGLEPA/viewform?usp=dialog">CONTACT</a></li>
+        </ul>
+      </nav>
+      <main>
+        <h1>GALLERY</h1>
+        <div class="construction"><span>工事中</span></div>
+        <p>とりあえず枠だけ作ってある。写真が集まったら差し替える。</p>
+        <div class="photos">
+          <figure><div class="photo">PHOTO 01<br />工事中</div><figcaption>部室の気配<br /><small>（※画像差し替え予定）</small></figcaption></figure>
+          <figure><div class="photo">PHOTO 02<br />工事中</div><figcaption>人工芝じゃない時代<br /><small>（※画像差し替え予定）</small></figcaption></figure>
+          <figure><div class="photo">PHOTO 03<br />工事中</div><figcaption>ハーフラインの誘惑<br /><small>（※画像差し替え予定）</small></figcaption></figure>
+          <figure><div class="photo">PHOTO 04<br />工事中</div><figcaption>読書とCB<br /><small>（※画像差し替え予定）</small></figcaption></figure>
+          <figure><div class="photo">PHOTO 05<br />工事中</div><figcaption>守護神の背中<br /><small>（※画像差し替え予定）</small></figcaption></figure>
+          <figure><div class="photo">PHOTO 06<br />工事中</div><figcaption>飯川涼（伝説）<br /><small>（※存在確認中）</small></figcaption></figure>
         </div>
-      </a>
-      <div class="actions">
-        <a class="btn" href="./retro.html" title="復刻版へ">真NAZO.FC</a>
-        <button class="btn hamburger" id="menuBtn" aria-label="メニューを開く" aria-controls="drawer" aria-expanded="false">
-          <span aria-hidden="true"></span>
-        </button>
-      </div>
+      </main>
     </div>
-  </header>
-
-  <main class="container">
-    <h1 class="page-title">GALLERY</h1>
-    <p class="page-sub">とりあえず枠だけ作ってある。写真が集まったら差し替える。</p>
-
-    <section class="gallery-grid" aria-label="ギャラリー">
-      <article class="ph">
-        <div class="box">PHOTO 01</div>
-        <div class="cap">部室の気配 <small>（※画像差し替え予定）</small></div>
-      </article>
-      <article class="ph">
-        <div class="box">PHOTO 02</div>
-        <div class="cap">人工芝じゃない時代 <small>（※画像差し替え予定）</small></div>
-      </article>
-      <article class="ph">
-        <div class="box">PHOTO 03</div>
-        <div class="cap">ハーフラインの誘惑 <small>（※画像差し替え予定）</small></div>
-      </article>
-      <article class="ph">
-        <div class="box">PHOTO 04</div>
-        <div class="cap">読書とCB <small>（※画像差し替え予定）</small></div>
-      </article>
-      <article class="ph">
-        <div class="box">PHOTO 05</div>
-        <div class="cap">守護神の背中 <small>（※画像差し替え予定）</small></div>
-      </article>
-      <article class="ph">
-        <div class="box">PHOTO 06</div>
-        <div class="cap">飯川涼（伝説） <small>（※存在確認中）</small></div>
-      </article>
-    </section>
-  </main>
-
-  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="メニュー">
-    <div class="drawerHeader">
-      <strong>MENU</strong>
-      <button class="btn" id="closeBtn" aria-label="メニューを閉じる">閉じる</button>
-    </div>
-    <nav class="menu" aria-label="サイトメニュー">
-      <a href="./index.html"><span>TOP</span><small>スタイリッシュ</small></a>
-      <a href="./retro.html"><span>真NAZO.FC</span><small>復刻版へ</small></a>
-      <a href="./member.html"><span>MEMBER</span><small>紹介</small></a>
-      <a href="./diary.html"><span>DIARY</span><small>短文</small></a>
-      <a href="./gallery.html"><span>GALLERY</span><small>写真枠</small></a>
-      <a href="./bbs.html"><span>BBS</span><small>掲示板</small></a>
-      <a href="./links.html"><span>LINK</span><small>リンク集</small></a>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdJfVYjsLhg458SeydRmBHbdC0OBao0xO8pde5IC4UVlGLEPA/viewform?usp=dialog"><span>CONTACT</span><small>連絡</small></a>
-    </nav>
-  </aside>
-
-  <script src="./assets/site.js"></script>
+    <footer>
+      2026/1/1開始　9999/1/1終了予定　つまり永遠<br />
+      管理人：きくもと　© NAZO.FC
+    </footer>
+  </div>
 </body>
 </html>

@@ -3,106 +3,69 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NAZO.FC</title>
-  <meta name="description" content="NAZO.FC — 倉庫のような部室から生まれたNAZO.FC。彼らは今、どこで、何をしているのだろう。" />
-  <link rel="stylesheet" href="./assets/style.css" />
-  
+  <title>NAZO.FC ～11時の奇跡～</title>
+  <meta name="description" content="2008年頃のサイト NAZO.FC の復刻版" />
+  <link rel="stylesheet" href="./assets/retro.css" />
 </head>
-
 <body>
-  <header>
-    <div class="nav" aria-label="メインナビゲーション">
-      <a class="brand" href="./index.html" aria-label="NAZO.FC トップへ">
-        <div class="logo" aria-hidden="true"></div>
-        <div>
-          NAZO.FC
-          <small>～11時の奇跡～</small>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="./index.html">NAZO.FC</a>
+      <p>～11時の奇跡～</p>
+    </header>
+    <div class="marquee"><p>ようこそ NAZO.FC へ！！　キリ番を踏んだ人はBBSに報告してね（踏み逃げ禁止）　荒らしは“フィジ”　今、この瞬間もNAZO.FCの面々は頑張っている。</p></div>
+    <div class="frame">
+      <nav aria-label="メニュー">
+        <h2>MENU</h2>
+        <ul>
+          <li><b>TOP</b></li>
+          <li><a href="./about.html">このサイトについて</a></li>
+          <li><a href="./member.html">MEMBER</a></li>
+          <li><a href="./diary.html">DIARY</a></li>
+          <li><a href="./gallery.html">GALLERY</a></li>
+          <li><a href="./bbs.html">BBS</a></li>
+          <li><a href="./links.html">LINK</a></li>
+          <li><a href="https://docs.google.com/forms/d/e/1FAIpQLSdJfVYjsLhg458SeydRmBHbdC0OBao0xO8pde5IC4UVlGLEPA/viewform?usp=dialog">CONTACT</a></li>
+        </ul>
+      </nav>
+      <main>
+        <h1>&lt;&lt;&lt; WELCOME TO NAZO.FC &gt;&gt;&gt;</h1>
+        <p class="center">あのサイトは消えたのか。<br />
+        倉庫のような部室から生まれたNAZO.FC。</p>
+
+        <div class="counterBox">
+          あなたは<br />
+          <span class="counter" id="counter">00001234</span><br />
+          人目の訪問者です<span id="counterFake">（風）</span>
+          <p id="nextKiriban" hidden></p>
+          <p class="kiriban" id="kiriban" hidden></p>
         </div>
-      </a>
-      <div class="actions">
-        <a class="btn" href="./retro.html" title="真">真NAZO.FC</a>
-        <button class="btn hamburger" id="menuBtn" aria-label="メニューを開く" aria-controls="drawer" aria-expanded="false">
-          <span aria-hidden="true"></span>
-        </button>
-      </div>
+
+        <h2>■ 更新履歴</h2>
+        <dl class="news">
+          <dt>2026/12/28</dt><dd>お引っ越し＆全面復刻 <span class="new">NEW!</span></dd>
+          <dt>2026/01/01</dt><dd>当サイト開始</dd>
+          <dt>2025/12/31</dt><dd>魔改造＆復刻</dd>
+          <dt>2008/06/xx</dt><dd>BBSが荒れた（記憶）</dd>
+          <dt>2008/05/xx</dt><dd>ギャラリー更新（たぶん）</dd>
+          <dt>2008/04/xx</dt><dd>サイト仮オープン</dd>
+        </dl>
+
+        <h2>■ キリ番について</h2>
+        <p>100、777、1000、1234 みたいな番号を踏んだ人は、<a href="./bbs.html">BBS</a>に報告してください。<br />
+        <strong class="red">踏み逃げ禁止！！</strong></p>
+
+        <h2>■ 今日の一言</h2>
+        <p>「謎が想い出になる前に、もう一度笑ってみせて」</p>
+        <p>今日の言葉：WANIMAの「ともに」は良い。</p>
+      </main>
     </div>
-  </header>
-
-  <main class="container">
-    <section class="hero" aria-label="ヒーロー">
-      <div class="kicker"><span class="dot" aria-hidden="true"></span>あのサイトは消えたのか。
-      </div>
-      <h1 class="hero-title">NAZO.FC</h1>
-      <p class="lead">
-        倉庫のような部室から生まれたNAZO.FC。<br/>
-        今、この瞬間もNAZO.FCの面々は頑張っている。
-      </p>
-      <div class="ctaRow">
-        <a class="ctaPrimary" href="./retro.html">真NAZO.FCへ</a>
-        <a class="ctaGhost" href="./member.html">メンバーを見る</a>
-      </div>
-      <div class="meta" role="list">
-        <span class="pill" role="listitem">2026/1/1開始</span>
-        <span class="pill" role="listitem">9999/1/1終了予定</span>
-        <span class="pill" role="listitem">つまり永遠</span>
-      </div>
-    </section>
-
-    <section class="grid" aria-label="コンテンツ">
-      <article class="card card--wide">
-        <h2>NEWS / 更新</h2>
-        <p>
-          ・2026/1/1：当サイト開始<br/>
-          ・今日の言葉：WANIMAの「ともに」は良い。
-        </p>
-      </article>
-
-      <article class="card card--side">
-        <h2>QUICK</h2>
-        <p>ページは全部つながっている。メニューからもどうぞ</p>
-        <div class="quicklinks" aria-label="クイックリンク">
-          <a class="ql" href="./member.html">MEMBER</a>
-          <a class="ql" href="./diary.html">DIARY</a>
-          <a class="ql" href="./gallery.html">GALLERY</a>
-          <a class="ql" href="./bbs.html">BBS</a>
-          <a class="ql" href="./links.html">LINK</a>
-          <a class="ql" href="https://docs.google.com/forms/d/e/1FAIpQLSdJfVYjsLhg458SeydRmBHbdC0OBao0xO8pde5IC4UVlGLEPA/viewform?usp=dialog">CONTACT</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <h2>ABOUT</h2>
-        <p>
-          2008年頃に作ったNAZO.FCというサイトを復刻させてみた。<br/>
-          懐かしいと思う人もいたり、まだこんなことやってんのかって思ったりする人もいると思う。<br/>
-          とりあえず、NAZO.FC、こうして元気でやっています。
-        </p>
-      </article>
-    </section>
-  </main>
-
-    <footer class="container">
-      <div>© NAZO.FC / Revival Edition</div>
+    <footer>
+      2026/1/1開始　9999/1/1終了予定　つまり永遠<br />
+      管理人：きくもと　© NAZO.FC
     </footer>
-
-  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
-  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="メニュー">
-    <div class="drawerHeader">
-      <strong>MENU</strong>
-      <button class="btn" id="closeBtn" aria-label="メニューを閉じる">閉じる</button>
-    </div>
-    <nav class="menu" aria-label="サイトメニュー">
-      <a href="./index.html"><span>TOP</span><small>スタイリッシュ</small></a>
-      <a href="./retro.html"><span>真NAZO.FC</span><small>復刻版へ</small></a>
-      <a href="./member.html"><span>MEMBER</span><small>紹介</small></a>
-      <a href="./diary.html"><span>DIARY</span><small>短文</small></a>
-      <a href="./gallery.html"><span>GALLERY</span><small>写真枠</small></a>
-      <a href="./bbs.html"><span>BBS</span><small>掲示板</small></a>
-      <a href="./links.html"><span>LINK</span><small>リンク集</small></a>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSdJfVYjsLhg458SeydRmBHbdC0OBao0xO8pde5IC4UVlGLEPA/viewform?usp=dialog"><span>CONTACT</span><small>連絡</small></a>
-    </nav>
-  </aside>
-
+  </div>
+  <script src="./assets/config.js"></script>
   <script src="./assets/site.js"></script>
 </body>
 </html>

@@ -1,103 +1,65 @@
-:root{
-  --bg:#f6f7fb;
-  --ink:#101114;
-  --muted:#4a4f5a;
-  --line:#cfd6e4;
-  --panel:#ffffff;
-  --accent:#2a55ff;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono", "Liberation Mono", "Courier New", monospace;
-  --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
-  --radius:16px;
-}
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:
-    radial-gradient(900px 500px at 20% 0%, rgba(42,85,255,.12), transparent 60%),
-    radial-gradient(900px 500px at 80% 10%, rgba(0,0,0,.05), transparent 55%),
-    repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 18px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.025) 0 1px, transparent 1px 18px),
-    linear-gradient(180deg, var(--bg), #fff);
-  color:var(--ink);
-  font-family: var(--sans);
+  margin:0; padding:10px;
+  background:#000033 radial-gradient(#ffffff 1px, transparent 1.5px) 0 0/46px 46px;
+  color:#222; font:15px/1.7 "MS PGothic","MS Pゴシック",Osaka,"Hiragino Kaku Gothic ProN",sans-serif;
 }
-a{color:var(--accent); text-decoration:none; font-weight:900}
-.wrap{max-width:980px; margin:0 auto; padding:18px}
-.topbar{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  padding:12px 14px;
-  background: var(--panel);
-  border:1px solid var(--line);
-  border-radius: var(--radius);
-  position:sticky; top:10px; z-index:20;
+a{color:#0000ee} a:visited{color:#551a8b} a:hover{color:#ff0000}
+.wrap{max-width:780px; margin:0 auto; background:#fff; border:4px ridge #9999cc}
+header{padding:16px 8px 8px; text-align:center; background:#ffffcc}
+header p{margin:0; color:#cc0066}
+.logo,.logo:visited{
+  font:bold 46px/1.1 "Times New Roman",serif; letter-spacing:4px; text-decoration:none;
+  color:#0033cc; text-shadow:2px 2px 0 #66ccff;
 }
-.title{display:flex; flex-direction:column; gap:4px; font-weight:900;}
-.title small{font-weight:700; color:var(--muted);}
-.banner{
-  margin-top:12px;
-  border-radius: var(--radius);
-  border:1px solid var(--line);
-  overflow:hidden;
-  background: #fff;
+.marquee{overflow:hidden; white-space:nowrap; background:#000; color:#00ff00}
+.marquee p{display:inline-block; margin:0; padding-left:100%; animation:flow 28s linear infinite}
+@keyframes flow{to{transform:translateX(-100%)}}
+.frame{display:flex; align-items:stretch}
+nav{flex:0 0 180px; padding:10px; background:#e6e6ff; border-right:2px groove #ccc}
+nav h2{margin:0 0 8px; text-align:center}
+nav ul{list-style:none; margin:0; padding:0}
+nav li{font-size:14px; padding:4px 0; border-bottom:1px dotted #9999cc}
+nav li::before{content:"★"; color:#ff9900}
+main{flex:1; min-width:0; padding:14px; overflow-wrap:anywhere}
+h1{margin:0 0 12px; font-size:22px; text-align:center; color:#cc0066}
+h2{margin:22px 0 8px; padding:2px 6px; font-size:16px; background:#ccccff; border-bottom:2px solid #6666cc}
+hr{border:0; border-top:2px dashed #9999cc}
+.center{text-align:center}
+.red{color:#ff0000}
+.counterBox{margin:16px auto; padding:10px; max-width:360px; text-align:center; border:3px double #6666cc; background:#ffffee}
+.counterBox p{margin:6px 0 0}
+.counter{display:inline-block; padding:2px 8px; background:#000; color:#ff3300; border:3px inset #999; font:bold 26px/1.2 "Courier New",monospace; letter-spacing:4px}
+.kiriban{padding:8px; font-weight:bold; color:#ff0000; background:#ffff00; border:2px dashed #ff0000}
+.news{display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0}
+.news dd{margin:0}
+.new{color:#ff0000; font-weight:bold; animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+dl dt{font-weight:bold}
+main dl:not(.news) dd{margin:0 0 12px 1em}
+.tags{margin:0; padding-left:1.4em; color:#006633}
+.construction{padding:10px; text-align:center; background:repeating-linear-gradient(45deg,#ffcc00 0 16px,#000 16px 32px)}
+.construction span{padding:2px 14px; background:#fff; font-weight:bold}
+.photos{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+figure{margin:0; text-align:center}
+.photo{padding:30px 4px; border:3px outset #ccc; background:#eee; color:#666}
+.notice{padding:8px; border:1px solid #ff0000; background:#ffeeee}
+form{display:grid; gap:4px; margin:14px 0; padding:10px; border:2px groove #ccc; background:#eeffee}
+input,textarea{width:100%; padding:4px; font-family:inherit; font-size:16px; border:2px inset #ccc; border-radius:0}
+button{padding:4px 14px; font:inherit; color:#000; background:#ddd; border:2px outset #eee; border-radius:0; cursor:pointer}
+button:active{border-style:inset}
+.post{padding:10px 0; border-bottom:1px solid #9999cc}
+.postHead{color:#006633}
+.postHead b{color:#0033cc}
+.postBody,.quote{white-space:pre-wrap; margin:4px 0 0 1em}
+.quote{color:#996633}
+footer{padding:10px; text-align:center; font-size:13px; background:#ffffcc; border-top:2px groove #ccc}
+@media (max-width:600px){
+  h1{font-size:18px}
+  .frame{display:block}
+  nav{border-right:0; border-bottom:2px groove #ccc}
+  nav ul{display:grid; grid-template-columns:1fr 1fr; gap:0 10px}
 }
-.bannerInner{padding:12px}
-.bannerTitle{
-  font-family: var(--mono);
-  font-weight:900;
-  letter-spacing:.18em;
-  color:#0b0f1a;
-  margin:10px 0 0;
-}
-.bannerSub{margin:6px 0 0;color: var(--muted);font-size: 12px;}
-.grid{display:grid; gap:12px; grid-template-columns: 1fr; margin-top:12px;}
-.box{
-  background: var(--panel);
-  border:1px solid var(--line);
-  border-radius: var(--radius);
-  padding:14px;
-}
-.box h2{margin:0 0 10px; font-size: 15px; letter-spacing:.10em;}
-.mono{
-  font-family: var(--mono);
-  color:#1b1c20;
-  line-height:1.7;
-  font-size: 13px;
-  white-space: pre-wrap;
-}
-.menu{display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;}
-.menu a{
-  display:block;
-  padding:10px 12px;
-  border-radius: 14px;
-  border:1px dashed var(--line);
-  background: #fbfbff;
-  color: var(--ink);
-  text-decoration:none;
-  font-weight:900;
-}
-.menu a:hover{border-style:solid}
-.badgeRow{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px}
-.badge{
-  font-family: var(--mono);
-  font-size:12px;
-  padding:6px 10px;
-  border-radius:999px;
-  border:1px solid var(--line);
-  background:#fafbff;
-  color:var(--muted);
-}
-.counter{
-  font-family: var(--mono);
-  display:inline-block;
-  padding:6px 10px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background: #0b0f1a;
-  color:#e9ecff;
-  letter-spacing:.12em;
-}
-.footer{margin-top:14px;color:var(--muted);font-size:12px;text-align:center;padding:16px 0 26px;}
-@media (min-width: 860px){
-  .grid{grid-template-columns: 1.2fr .8fr}
-  .menu{grid-template-columns: 1fr}
+@media (prefers-reduced-motion:reduce){
+  .marquee{white-space:normal} .marquee p{padding:0 8px; animation:none} .new{animation:none}
 }

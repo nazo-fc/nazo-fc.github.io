@@ -1,95 +1,196 @@
-/* NAZO.FC shared JS
-   - Drawer menu: open/close, ESC, backdrop click
-   - Utility: escapeHtml, pad
-   - Page-specific enhancements can be added without touching each HTML
-*/
+/* NAZO.FC: キリ番カウンターと掲示板。
+   config.js の projectId があれば Firestore（REST API）に保存し、
+   空なら保存しない「風」の動きをする。 */
 (function(){
-  function qs(sel, root=document){ return root.querySelector(sel); }
-  function qsa(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+  const $ = (id) => document.getElementById(id);
+  const pad = (n, len) => String(n).padStart(len, '0');
+  const projectId = window.NAZO_CONFIG && window.NAZO_CONFIG.projectId;
+  const docs = `projects/${projectId}/databases/(default)/documents`;
 
-  // Drawer (if present)
-  const menuBtn = qs('#menuBtn');
-  const closeBtn = qs('#closeBtn');
-  const backdrop = qs('#backdrop');
-
-  function openMenu(){
-    document.body.classList.add('open');
-    if(menuBtn) menuBtn.setAttribute('aria-expanded','true');
-    if(closeBtn) closeBtn.focus();
-  }
-  function closeMenu(){
-    document.body.classList.remove('open');
-    if(menuBtn) menuBtn.setAttribute('aria-expanded','false');
-    if(menuBtn) menuBtn.focus();
+  async function call(method, body){
+    const res = await fetch(`https://firestore.googleapis.com/v1/${docs}:${method}`,
+      { method: 'POST', body: JSON.stringify(body) });
+    if(!res.ok) throw new Error(`Firestore ${res.status}`);
+    return res.json();
   }
 
-  if(menuBtn) menuBtn.addEventListener('click', openMenu);
-  if(closeBtn) closeBtn.addEventListener('click', closeMenu);
-  if(backdrop) backdrop.addEventListener('click', closeMenu);
-  document.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape' && document.body.classList.contains('open')) closeMenu();
+  /* ---------- キリ番カウンター ---------- */
+  // 100〜900の100刻み、1000刻み、ゾロ目、1234 など
+  function isKiriban(n){
+    const s = String(n);
+    return n >= 100 && ((n < 1000 && n % 100 === 0) || n % 1000 === 0
+      || /^(\d)\1+$/.test(s) || '123456789'.startsWith(s));
+  }
+
+  function showCount(n){
+    $('counter').textContent = pad(n, 8);
+    $('counterFake').hidden = true;
+    let next = n + 1;
+    while(!isKiriban(next)) next++;
+    $('nextKiriban').textContent = `次のキリ番は ${next} です`;
+    $('nextKiriban').hidden = false;
+    if(isKiriban(n)){
+      const link = document.createElement('a');
+      link.href = `./bbs.html?kiriban=${n}`;
+      link.textContent = 'BBSに報告する（踏み逃げ禁止）';
+      $('kiriban').replaceChildren(`☆★ キリ番 ${n} おめでとう！！ ★☆`, document.createElement('br'), link);
+      $('kiriban').hidden = false;
+    }
+  }
+
+  async function count(){
+    // 同じタブでの再読み込みは数えない（リロードでキリ番を狙うのは反則）
+    const seen = Number(sessionStorage.getItem('nazoCount'));
+    if(seen){ showCount(seen); return; }
+    try{
+      const res = await call('commit', { writes: [{ transform: {
+        document: `${docs}/counters/top`,
+        fieldTransforms: [{ fieldPath: 'n', increment: { integerValue: '1' } }]
+      }}]});
+      const n = Number(res.writeResults[0].transformResults[0].integerValue);
+      sessionStorage.setItem('nazoCount', n);
+      showCount(n);
+    }catch(err){
+      console.error(err);
+      $('counter').textContent = '--------';
+      $('counterFake').textContent = '（カウンター故障中）';
+    }
+  }
+  if($('counter') && projectId) count();
+
+  /* ---------- 掲示板 ---------- */
+  const form = $('bbsForm');
+  if(!form) return;
+  const PAGE = 50;
+  const FIRST_NO = 1231; // 過去ログ（1201〜1230）の続き
+  const COOLDOWN_MS = 20000;
+  const live = $('liveList');
+  const status = $('bbsStatus');
+  const more = $('bbsMore');
+  const submit = $('bbsSubmit');
+
+  const kiriban = new URLSearchParams(location.search).get('kiriban');
+  if(/^\d{3,9}$/.test(kiriban || '')){
+    form.title.value = `キリ番 ${kiriban} 踏みました`;
+    form.msg.value = `キリ番 ${kiriban} を踏んだので報告です。`;
+  }
+
+  const dateFormat = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   });
 
-  // Expose tiny utils for page scripts
-  window.NAZO = window.NAZO || {};
-  window.NAZO.pad = (num, len) => String(num).padStart(len, '0');
-  window.NAZO.escapeHtml = (str) => String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+  function render({ no, name, title, body, date }){
+    const el = document.createElement('article');
+    el.className = 'post';
+    const head = document.createElement('div');
+    head.className = 'postHead';
+    const who = document.createElement('b');
+    who.textContent = name;
+    head.append(`[${no}] ${title}　`, who, `　${dateFormat.format(date)}`);
+    const text = document.createElement('div');
+    text.className = 'postBody';
+    text.textContent = body;
+    el.append(head, text);
+    return el;
+  }
 
-  // BBS auto-numbering + fake posts (only on bbs.html)
-  if(document.body.dataset.page === 'bbs'){
-    let seed = Math.floor(Math.random() * 700) + 1200; // 1200-1899
-    let jitter = Math.floor(Math.random() * 30);
-    let currentNo = seed + jitter;
+  const input = () => ({
+    name: form.handle.value.trim() || '名無し',
+    title: form.title.value.trim() || '（無題）',
+    body: form.msg.value.trim()
+  });
 
-    const posts = qsa('.post[data-base]');
-    posts.forEach((p) => {
-      const base = Number(p.getAttribute('data-base') || '0');
-      const badge = qs('.noBadge', p);
-      const no = currentNo + base;
-      if (badge) badge.textContent = `No.${window.NAZO.pad(no, 6)}`;
+  if(!projectId){
+    let no = FIRST_NO;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const post = input();
+      if(!post.body) return;
+      live.prepend(render({ ...post, no: no++, date: new Date() }));
+      form.reset();
+      status.textContent = '投稿しました（風）。※リロードで消えます';
     });
+    return;
+  }
 
-    const form = qs('#fakePostForm');
-    const list = qs('#threadList');
-    function nowLike2008(){
-      const mm = window.NAZO.pad(Math.floor(Math.random()*12)+1, 2);
-      const hh = window.NAZO.pad(Math.floor(Math.random()*24), 2);
-      const mi = window.NAZO.pad(Math.floor(Math.random()*60), 2);
-      return `2009/${mm}/xx ${hh}:${mi}`;
-    }
-    if(form && list){
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const handle = (form.handle.value || '名無し').trim().slice(0, 32);
-        const title = (form.title.value || '（無題）').trim().slice(0, 60);
-        const msg = (form.msg.value || '了解です').trim().slice(0, 500);
+  submit.textContent = '投稿';
+  $('bbsHint').textContent = '※投稿は保存され、誰でも読めます。自分では消せません。';
 
-        currentNo += Math.floor(Math.random()*3) + 1;
-        const newNo = currentNo + 999;
+  let nextNo = 0;
+  let cursor = null;
 
-        const el = document.createElement('article');
-        el.className = 'post';
-        el.innerHTML = `
-          <div class="post-meta">
-            <span class="post-name">${window.NAZO.escapeHtml(handle)}</span>
-            <span class="badge">投稿（風）</span>
-            <span class="badge">${nowLike2008()}</span>
-            <span class="badge">No.${window.NAZO.pad(newNo, 6)}</span>
-          </div>
-          <div class="post-body">【${window.NAZO.escapeHtml(title)}】
-${window.NAZO.escapeHtml(msg)}</div>
-          <div class="quote">＞システム：保存されません（それがBBS）</div>
-        `;
-        list.insertBefore(el, list.firstChild);
-        form.reset();
-        alert('投稿しました（風）。※リロードで消えます');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+  async function loadPage(){
+    const query = {
+      from: [{ collectionId: 'posts' }],
+      orderBy: [
+        { field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' },
+        { field: { fieldPath: '__name__' }, direction: 'DESCENDING' }
+      ],
+      limit: PAGE
+    };
+    if(cursor) query.startAt = { values: cursor, before: false };
+    const found = (await call('runQuery', { structuredQuery: query }))
+      .filter((r) => r.document).map((r) => r.document);
+    found.forEach(({ fields: f }) => live.append(render({
+      no: nextNo--, name: f.name.stringValue, title: f.title.stringValue,
+      body: f.body.stringValue, date: new Date(f.createdAt.timestampValue)
+    })));
+    const last = found[found.length - 1];
+    if(last) cursor = [last.fields.createdAt, { referenceValue: last.name }];
+    more.hidden = found.length < PAGE;
+  }
+
+  async function reload(){
+    status.textContent = '読み込み中…';
+    try{
+      const total = await call('runAggregationQuery', { structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: 'posts' }] },
+        aggregations: [{ alias: 'n', count: {} }]
+      }});
+      nextNo = FIRST_NO - 1 + Number(total[0].result.aggregateFields.n.integerValue);
+      cursor = null;
+      live.replaceChildren();
+      await loadPage();
+      status.textContent = live.children.length ? '' : 'まだ投稿がない。最初の一人になれる。';
+    }catch(err){
+      console.error(err);
+      status.textContent = '投稿を読み込めませんでした。時間をおいて開き直してください。';
     }
   }
+
+  more.addEventListener('click', async () => {
+    more.disabled = true;
+    try{ await loadPage(); }
+    catch(err){ console.error(err); status.textContent = '続きを読み込めませんでした。'; }
+    more.disabled = false;
+  });
+
+  let lastPost = 0;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const post = input();
+    if(!post.body){ alert('本文を書いてください。'); return; }
+    if(Date.now() - lastPost < COOLDOWN_MS){ alert('連投は20秒あけてください。まず深呼吸。'); return; }
+    submit.disabled = true;
+    try{
+      await call('commit', { writes: [{
+        update: { name: `${docs}/posts/${crypto.randomUUID()}`, fields: {
+          name: { stringValue: post.name }, title: { stringValue: post.title }, body: { stringValue: post.body }
+        }},
+        updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+        currentDocument: { exists: false }
+      }]});
+      lastPost = Date.now();
+      form.title.value = '';
+      form.msg.value = '';
+      await reload();
+    }catch(err){
+      console.error(err);
+      alert('投稿できませんでした。文章は残してあるので、時間をおいて試してください。');
+    }
+    submit.disabled = false;
+  });
+
+  reload();
 })();
