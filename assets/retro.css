@@ -43,6 +43,7 @@ main dl:not(.news) dd{margin:0 0 12px 1em}
 .construction span{padding:2px 14px; background:#fff; font-weight:bold}
 .photos{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
 figure{margin:0; text-align:center}
+figure img{display:block; max-width:100%; height:auto; margin:0 auto 4px; border:3px outset #ccc}
 .photo{padding:30px 4px; border:3px outset #ccc; background:#eee; color:#666}
 .notice{padding:8px; border:1px solid #ff0000; background:#ffeeee}
 form{display:grid; gap:4px; margin:14px 0; padding:10px; border:2px groove #ccc; background:#eeffee}
