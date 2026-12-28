@@ -13,6 +13,7 @@ button,input,textarea{font:inherit;font-size:16px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 i[data-i]{display:inline-block;width:1.05em;height:1.05em;margin:0 1px;vertical-align:-.15em;background:center/contain no-repeat}
+.noimg{display:inline-block;width:200px;max-width:100%;height:110px;margin:4px 0;border:2px inset #999;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' stroke='%23888' d='M.5 .5h19v19h-19z'/%3E%3Cpath stroke='%23f00' stroke-width='3' d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E") 6px 6px/20px no-repeat}
 .dg{display:inline-block;margin:0 1px;padding:0 .2em;background:#00f;color:#fff;font:700 .85em/1.25 "Courier New",monospace}
 i[data-i=ball]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M3 0h6v1h-6zM2 1h1v1h-1zM5 1h2v1h-2zM9 1h1v1h-1zM1 2h1v1h-1zM4 2h4v1h-4zM10 2h1v1h-1zM0 3h1v1h-1zM3 3h6v1h-6zM11 3h1v1h-1zM0 4h1v1h-1zM4 4h4v1h-4zM11 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM11 5h1v1h-1zM0 6h2v1h-2zM10 6h2v1h-2zM0 7h3v1h-3zM9 7h3v1h-3zM0 8h2v1h-2zM4 8h4v1h-4zM10 8h2v1h-2zM1 9h1v1h-1zM4 9h4v1h-4zM10 9h1v1h-1zM2 10h1v1h-1zM4 10h4v1h-4zM9 10h1v1h-1zM3 11h6v1h-6z'/%3E%3C/svg%3E")}
 i[data-i=spark]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff0' d='M5 0h1v1h-1zM5 1h1v1h-1zM4 2h3v1h-3zM1 3h9v1h-9zM4 4h3v1h-3zM5 5h1v1h-1zM9 5h1v1h-1zM5 6h1v1h-1zM9 6h1v1h-1zM7 7h5v1h-5zM2 8h1v1h-1zM9 8h1v1h-1zM1 9h3v1h-3zM9 9h1v1h-1zM2 10h1v1h-1z'/%3E%3C/svg%3E")}
@@ -57,7 +58,7 @@ hr.g{border-top:6px solid #008a00}hr.s{width:60%;margin-inline:auto}
 <div class="frame"><div class="in">
 <main id="top">
 <h1>ＮＡＺＯ．ＦＣ<i data-i="ball"></i><i data-i="spark"></i><i class="dg">1</i><i class="dg">1</i>:<i class="dg">0</i><i class="dg">0</i>の奇跡</h1>
-<div class="c"><span class="lost">トップ画像1（保存なし）</span><br><span class="lost">トップ画像2（保存なし）</span></div>
+<div class="c"><span class="noimg" role="img" aria-label="画像なし"></span><br><span class="noimg" role="img" aria-label="画像なし"></span></div>
 <div class="c o10"><p style="margin-top:24px">ＮＡＺＯ．ＦＣメンバー総合通算ゴール：</p><div class="big">３</div><p>（開始2007/9/24）</p></div>
 <div class="c o12" hidden><p style="margin:24px 0 0">今週のＮＡＺＯ．ＦＣの注釈：</p><div class="big">ここは日本サッカー協会非公認サイトなんやでー</div>
 <p>ＮＡＺＯ．ＦＣのメルマガやで<i data-i="mail"></i><i data-i="ex"></i><br><a href="#magazine">History of NAZO．FC 購読</a></p></div>
@@ -116,7 +117,7 @@ const l16=['一瞬の連続','毎日に感謝・感激・雨 嵐','おかキン�
 const gone=t=>[t,kokoro];
 const P={
 members:['プロフィール',names(['ＨＡＹＡＴＡ{ball}{spark}','Ｎ','偉人Ｙ','уццкι','東野','りょう'])],
-diary:['日記','<p class="c"><span class="lost">画像（保存なし）</span></p>'+names(['yυυкι','ハヤタ','Ｎ','偉人Ｙ','ＮＡＺＯ．ＤＤ','リョウ','ヨシノブ'])],
+diary:['日記','<p class="c"><span class="noimg" role="img" aria-label="画像なし"></span></p>'+names(['yυυкι','ハヤタ','Ｎ','偉人Ｙ','ＮＡＺＯ．ＤＤ','リョウ','ヨシノブ'])],
 bbs:['総合ＢＢＳ',dated(bbs,'◆')],
 talk:['喋り場',talk.map(([n,t,d])=>`<div class="item"><p>${n}</p><p>${esc(t)}</p><p class="sm">${d}</p></div>`).join('')+next],
 album:['アルバム',dated(album,ic('cam'))+next],
