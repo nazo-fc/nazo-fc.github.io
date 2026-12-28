@@ -62,7 +62,7 @@
   const form = $('bbsForm');
   if(!form) return;
   const PAGE = 50;
-  const FIRST_NO = 1231; // 過去ログ（1201〜1230）の続き
+  const FIRST_NO = 1;
   const COOLDOWN_MS = 20000;
   const live = $('liveList');
   const status = $('bbsStatus');

@@ -53,8 +53,7 @@ button:active{border-style:inset}
 .post{padding:10px 0; border-bottom:1px solid #9999cc}
 .postHead{color:#006633}
 .postHead b{color:#0033cc}
-.postBody,.quote{white-space:pre-wrap; margin:4px 0 0 1em}
-.quote{color:#996633}
+.postBody{white-space:pre-wrap; margin:4px 0 0 1em}
 footer{padding:10px; text-align:center; font-size:13px; background:#ffffcc; border-top:2px groove #ccc}
 @media (max-width:600px){
   h1{font-size:18px}
