@@ -93,13 +93,9 @@ hr.g{border-top:6px solid #008a00}hr.s{width:60%;margin-inline:auto}
 .home{display:inline-block;padding:8px 8px 8px 0}
 .gray{background:#c0c0c0;color:#007070;margin:12px 0;padding:14px}.gray li{color:#00c;padding:4px 0}.gray ol{margin:0;padding-left:36px}
 label{display:block;margin:10px 0}label input,label textarea{display:block;width:100%;background:#fff;color:#000;border:1px solid #888;padding:8px}
-.foot{width:min(620px,100% - 32px);margin:0 auto 40px;font-size:14px;color:#ccc}
-.foot h2{color:#fff;text-align:left}
+.foot{width:min(620px,100% - 32px);margin:0 auto 40px;font-size:14px;color:#ccc;text-align:center;overflow-wrap:anywhere}
 </style>
-<footer class="foot"><h2>この復元版について</h2>
-<p>Wayback Machineの保存版を撮ったスクリーンショット24枚から書き起こしました。元のURLは http://x64.peps.jp/itishunyukon/ です。</p>
-<p>絵文字は元の画像から読み取れなかったため、前後の文に合わせて当時風に描き直した想像です。カウンターの？は分からない数字です。青いリンクは、読みやすいように元より明るくしています。10月版と12月版で切り替わるのはトップページだけで、ほかのページは共通です。</p>
-<p><a href="#list16">どのページのものか分からない一覧（16本）</a></p></footer>
+<footer class="foot"><p>元のURL：http://x64.peps.jp/itishunyukon/</p></footer>
 
 <script>
 {
@@ -130,8 +126,8 @@ chat:['チャット','<p>'+ic('smile')+'参加者(0)<br>※最大10人まで入�
 links:['リンク集','<p>俺らのダチのホムペや～とんでけ(｀・皿・)σYO!</p><hr>'+links.map(([t,d])=>`<div class="item">◆${go(esc(t))}<p>${esc(d)}</p></div>`).join('')],
 mail:['メールを送る{mail}','<p>よぅ'+ic('smile')+ic('note')+'<br>メールも送ってくれたら嬉しい'+ic('heart')+ic('smile')+'</p>'+['お名前','件名','ﾒｰﾙｱﾄﾞﾚｽ'].map((t,i)=>`<label>◆${t}<input id="m${i}" disabled></label>`).join('')+'<label>◆内容<textarea id="m3" rows="4" disabled></textarea></label>'+note('復元版なので送信はできません。')],
 kiriban:['過去のｷﾘ番',kiri.map(([n,a,t])=>`<div class="item c">～${n}～<br><span class="r">${esc(a)}</span><p>${esc(t)}</p></div>`).join('')+next],
-list16:['所属不明の一覧','<div class="gray"><ol>'+l16.map(t=>`<li><a style="color:#00c" href="#kokoro">${t}</a></li>`).join('')+'</ol></div>'],
-kokoro:['',kokoro],magazine:gone('History of NAZO．FC'),ranking:gone('ランキング'),tsurezure:gone('徒然草'),ibutsu:gone('本からの異物「やまかときくち」'),game:gone('@peps!ｹﾞｰﾑ1'),moriguchi:gone('モリグチクエスト')};
+ibutsu:['本からの異物「やまかときくち」','<div class="gray"><ol>'+l16.map(t=>`<li><a style="color:#00c" href="#kokoro">${t}</a></li>`).join('')+'</ol></div>'],
+kokoro:['',kokoro],magazine:gone('History of NAZO．FC'),ranking:gone('ランキング'),tsurezure:gone('徒然草'),game:gone('@peps!ｹﾞｰﾑ1'),moriguchi:gone('モリグチクエスト')};
 const home='<a class="home" href="#top">'+ic('home')+'HOME</a>';
 const show=()=>{const p=P[location.hash.slice(1)];$('top').hidden=!!p;$('page').hidden=!p;
 if(p)$('page').innerHTML=home+(p[0]?`<h2>${esc(p[0])}</h2><hr>`:'')+p[1]+'<br>'+home;scrollTo(0,0)};
