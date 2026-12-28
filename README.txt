@@ -2,6 +2,8 @@ NAZO.FC
 
 - index.html   TOP（キリ番カウンター）
 - about.html   このサイトについて（作った理由）
+- 2007.html    2007年の携帯サイト（@peps!）を保存版のスクリーンショットから復元したもの
+               原文の誤字や表記は直さない。読めない部分（□）や見つからない本文は創作で埋めない
 - member / diary / gallery / bbs / links .html
 - retro.html   旧URL用。TOPへ転送するだけ
 - assets/retro.css   全ページ共通の見た目
