@@ -10,9 +10,10 @@
   let works = true;
   const get = (k) => { try{ return localStorage.getItem(k); }catch{ works = false; return null; } };
   const parse = (t) => { try{ return JSON.parse(t); }catch{ return null; } };
-  const prefs = { volume: 0.6, speed: 250, large: false, hints: { card: true, market: true }, seasons: 0, wins: 0, best: 0 };
+  const prefs = { volume: 0.6, speed: 250, large: false, hints: { card: true, market: true }, local: Object.fromEntries(Object.entries(R.local).map(([k, v]) => [k, v.on])), seasons: 0, wins: 0, best: 0 };
   { const p = parse(get(KEY)); if(p && typeof p === 'object') for(const k of Object.keys(prefs)) if(typeof p[k] === typeof prefs[k] && p[k] !== null) prefs[k] = p[k]; }
   if(!(prefs.volume >= 0 && prefs.volume <= 1)) prefs.volume = 0.6;
+  for(const k of Object.keys(R.local)) if(typeof prefs.local[k] !== 'boolean') prefs.local[k] = R.local[k].on;
   if(![600, 250, 125, 0].includes(prefs.speed)) prefs.speed = 250;
   const put = (k, v) => { try{ localStorage.setItem(k, v); works = true; }catch{ works = false; } };
   const savePrefs = () => put(KEY, JSON.stringify(prefs));
@@ -29,12 +30,12 @@
   const load = (k) => { const t = get(k); if(!t) return { state: 'none' }; const g = parse(t); return K.check(g) ? { state: 'broken' } : { state: 'ok', g }; };
 
   const audio = KitAudio(() => prefs.volume, {
-    play: (t) => t(420, 300, 0.05, 'triangle', 0.3), clear: (t) => t(260, 200, 0.1, 'sine', 0.25), turn: (t) => t(660, 760, 0.07, 'triangle', 0.25), revolution: (t) => [440, 330, 660].forEach((f, i) => t(f, f, 0.12, 'square', 0.15, i * 0.1)),
+    play: (t) => t(420, 300, 0.05, 'triangle', 0.3), clear: (t) => t(260, 200, 0.1, 'sine', 0.25), turn: (t) => t(660, 760, 0.07, 'triangle', 0.25), cut: (t) => [880, 1175].forEach((f, i) => t(f, f, 0.08, 'square', 0.16, i * 0.07)), revolution: (t) => [440, 330, 660].forEach((f, i) => t(f, f, 0.12, 'square', 0.15, i * 0.1)),
     good: (t) => [523, 659, 784].forEach((f, i) => t(f, f, 0.12, 'triangle', 0.3, i * 0.08)), bad: (t) => t(220, 140, 0.2, 'triangle', 0.3)
   });
 
   /* ---------- 状態 ---------- */
-  let G = null, screen = 'title', picked = [], cursor = 0, keyboard = false, bid = null, timer = 0, notice = '';
+  let G = null, called = null, screen = 'title', picked = [], cursor = 0, keyboard = false, bid = null, timer = 0, notice = '';
   const me = () => G.players[0], nameOf = (i) => G.players[i].name;
 
   function act(){ save(); render(); schedule(); }
@@ -48,7 +49,7 @@
       act();
     }, prefs.speed * (last && last.clear ? 2.5 : 1));
   }
-  const voice = (from) => { for(const l of G.card.log.slice(from)) audio.sound(l.revolution ? 'revolution' : l.clear ? 'clear' : l.pass ? '' : 'play'); };
+  const voice = (from) => { for(const l of G.card.log.slice(from)) audio.sound(l.revolution || l.back ? 'revolution' : l.cut || l.lock ? 'cut' : l.clear ? 'clear' : l.pass ? '' : 'play'); };
 
   /* ---------- 部品 ---------- */
   const face = (c) => `${K.RANKS[K.rankOf(c)]}<span>${K.SUITS[K.suitOf(c)]}</span>`;
@@ -59,13 +60,26 @@
   const warn = () => works ? '' : '<p class="down" role="status">このブラウザでは保存できません。閉じると続きから遊べません。</p>';
   const go = (text, extra = '') => `<div class="dock row end">${extra}<button type="button" class="main" data-do="next">${text}</button></div>`;
   const holdings = (p) => p.contracts.length ? p.contracts.map((c) => `${R.contracts[c.def].name}（あと${c.left}期）`).join('、') : 'なし';
-  const rule = '<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>';
+  const rule = `<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li>${Object.values(R.local).map((v) => `<li><b>${v.name}</b>：${v.text}。</li>`).join('')}<li>8切りなど4つのローカルルールは、シーズンを始めるときに入れるか選べる。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>`;
+
+  const faces = ['jibun', 'banto', 'shacho', 'madam'];
+  // 直前の1手で起きたことを大きく出す。同じ手では一度だけ
+  function call(){
+    const log = G.card.log, n = log.map((l) => !!l.cards).lastIndexOf(true), l = log[n], id = l && `${G.seed}/${G.round}/${n}/${l.cards}`, felt = app.querySelector('.felt');
+    if(!l || !felt || called === id || n < log.length - 2) return;
+    const words = [l.revolution && '革命！！', l.cut && '8切り！', l.back && '11バック！', l.lock && 'しばり！', l.skip && '5飛ばし！'].filter(Boolean);
+    if(!words.length) return;
+    called = id; document.querySelectorAll('.call').forEach((e) => e.remove());
+    const p = document.createElement('p'), box = felt.getBoundingClientRect(); // 画面を作り直しても消えないよう、外に置く
+    p.className = 'call'; p.textContent = words[0]; p.style.left = `${box.left + box.width / 2}px`; p.style.top = `${box.top + box.height / 2}px`;
+    document.body.append(p); setTimeout(() => p.remove(), 1100);
+  }
 
   /* ---------- 画面 ---------- */
   const views = {
     title(){
       const now = load(SAVE), old = load(OLD);
-      return `<div class="title"><div><h1>CARD &amp; CAPITAL</h1><p>大富豪で稼いで、契約に投資する。12期の資産競争</p></div>
+      return `<div class="title"><div>${Retro.image('narikin', 4)}<h1 class="logo">CARD &amp; CAPITAL</h1><p>～めざせ成金！ 札束まみれの12期～</p><p>大富豪で稼いで、契約に投資しろ</p></div>
         ${prefs.seasons ? `<p class="dim">${prefs.seasons}シーズン中 優勝${prefs.wins}回　最高資産 ${cr(prefs.best)}</p>` : ''}
         ${now.state === 'broken' ? `<div class="sheet"><p class="down">保存データが壊れていて、続きを読めません。</p>${old.state === 'ok' ? `<div class="row"><button type="button" data-do="restore">1つ前の保存（第${old.g.round}期）から続ける</button></div>` : '<p>1つ前の保存も見つかりませんでした。</p>'}</div>` : ''}
         <div class="row">${now.state === 'ok' ? `<button type="button" class="main" data-do="continue">続きから（第${now.g.round}期）</button><button type="button" data-do="setup">新しく始める</button>` : '<button type="button" class="main" data-do="setup">新しく始める</button>'}</div>
@@ -76,6 +90,7 @@
       <fieldset style="border:0;padding:0;margin:0"><legend class="dim">CPUの強さ</legend>
       <label class="choice"><input type="radio" name="level" value="easy" /><span>やさしい<br /><small class="dim">弱い順に出し、たまにパスする。ランキングには載らない</small></span></label>
       <label class="choice"><input type="radio" name="level" value="normal" checked /><span>ふつう<br /><small class="dim">出たカードを覚え、強いカードを温存する</small></span></label></fieldset>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="dim">ローカルルール</legend>${Object.entries(R.local).map(([k, v]) => `<label class="choice"><input type="checkbox" name="local" value="${k}" ${prefs.local[k] ? 'checked' : ''} /><span>${v.name}<br /><small class="dim">${v.text}</small></span></label>`).join('')}</fieldset>
       <label>シード（同じ数字なら同じ配り方。空でもよい。決めるとランキングには載りません）<br /><input type="text" name="seed" inputmode="numeric" pattern="[0-9]{0,9}" maxlength="9" title="数字9桁まで" /></label>
       ${load(SAVE).state === 'ok' ? '<p class="down">始めると、保存中の続きは消えます。</p>' : ''}
       <div class="row end"><button type="button" data-do="title">戻る</button><button class="main">開始</button></div></form></div>`,
@@ -85,16 +100,17 @@
         ${G.round > 1 ? `<div class="sheet"><h3>あなたの契約</h3>${mine.length ? `<div class="scroll"><table><tr><th>契約</th><th>収益</th><th>満期返戻</th><th>残り</th></tr>${mine.map((r) => `<tr><td>${R.contracts[r.def].name}</td><td>${signed(r.income)}</td><td>${r.back ? signed(r.back) : '—'}</td><td>${r.left ? `${r.left}期` : `満期（通算 ${signed(r.profit)}）`}</td></tr>`).join('')}</table></div>` : '<p>なし</p>'}<p class="dim">CPUの受け取り　${rest.map(([i, v]) => `${nameOf(i)} ${cr(v)}`).join('　')}</p></div>` : ''}${go('カードを配る')}`;
     },
     CARD_PLAY(){
-      const c = G.card, hand = me().hand, mine = c.turn === 0, legal = new Set(K.legalSets(hand, c.trick, c.revolution).flat().map(K.rankOf));
+      const c = G.card, hand = me().hand, mine = c.turn === 0, legal = new Set(K.setsFor(G, 0).flat().map((x) => c.lock ? x : K.rankOf(x))), upside = K.flipped(c);
       const since = c.log.map((l) => l.clear).lastIndexOf(true), now = c.log.slice(since + 1), flowed = !now.length && since >= 0;
       const did = (i) => { if(c.finished.includes(i)) return `<b class="up">${c.finished.indexOf(i) + 1}位で上がり</b>`; const l = now.filter((x) => x.who === i).pop(); return !l ? (c.turn === i ? '考え中' : '') : l.pass ? 'パス' : `${K.RANKS[K.rankOf(l.cards[0])]} を${l.cards.length}枚`; };
-      const why = !mine ? '' : picked.length ? K.refuse(hand, c.trick, c.revolution, picked) : c.trick && !legal.size ? '出せるカードがありません。パスしてください' : 'カードを選んでください';
+      const why = !mine ? '' : picked.length ? K.whyNot(G, 0, picked) : c.trick && !legal.size ? '出せるカードがありません。パスしてください' : 'カードを選んでください';
       const state = c.finished.includes(0) ? `あなたは${c.finished.indexOf(0) + 1}位で上がり。残りの勝負を待っています` : mine ? 'あなたの番' : `${nameOf(c.turn)} の番`;
-      return `${bar()}<div class="seats">${[1, 2, 3].map((i) => `<div class="seat${c.turn === i ? ' turn' : ''}"><div>${nameOf(i)} <small class="dim style">${styles[G.players[i].style]}</small></div><div>残り <b>${G.players[i].hand.length}</b>枚</div><div>${did(i)}</div></div>`).join('')}</div>
-        <div class="felt"><div>${c.revolution ? '<b>革命中：3が最強、2が最弱</b>' : '強さ 3 ＜ … ＜ K ＜ A ＜ 2'}</div>
+      return `${bar()}<div class="seats">${[1, 2, 3].map((i) => `<div class="seat${c.turn === i ? ' turn' : ''}">${Retro.image(faces[i], 2, 'face')}<div>${nameOf(i)} <small class="dim style">${styles[G.players[i].style]}</small></div><div class="left">残り <b>${G.players[i].hand.length}</b>枚</div><div>${did(i)}</div></div>`).join('')}</div>
+        <div class="felt${upside ? ' upside' : ''}"><div>${upside ? '強さ 2 ＜ A ＜ … ＜ 4 ＜ 3（逆！）' : '強さ 3 ＜ … ＜ K ＜ A ＜ 2'}</div>
+          ${c.revolution || c.back || c.lock ? `<div class="flags">${c.revolution ? '<span>革命中</span>' : ''}${c.back ? '<span>11バック中</span>' : ''}${c.lock ? `<span>${[...c.lock].map((x) => K.SUITS[x]).join('')}しばり</span>` : ''}</div>` : ''}
           ${c.trick ? `<div class="cards">${c.trick.map((x) => `<div class="card${red(x)}">${face(x)}</div>`).join('')}</div><div>${nameOf(c.last)} が出した</div>` : `<p>${flowed ? '場が流れた。' : ''}${mine ? '場は空。好きな組を出せる' : `場は空。${nameOf(c.turn)} から`}</p>`}</div>
         ${hint('card', '手札をなくせば勝ち。場と<b>同じ枚数で強い数字</b>を選んで「出す」。出せないとき、温存したいときは「パス」。')}
-        <div class="dock"><div class="cards hand" role="group" aria-label="手札">${hand.map((x, i) => `<button type="button" class="card${red(x)}${mine && !legal.has(K.rankOf(x)) ? ' weak' : ''}" data-card="${x}" aria-pressed="${picked.includes(x)}" aria-label="${label(x)}" tabindex="${i === Math.min(cursor, hand.length - 1) ? 0 : -1}">${face(x)}</button>`).join('')}</div>
+        <div class="dock"><div class="cards hand" role="group" aria-label="手札">${hand.map((x, i) => `<button type="button" class="card${red(x)}${mine && !legal.has(c.lock ? x : K.rankOf(x)) ? ' weak' : ''}" data-card="${x}" aria-pressed="${picked.includes(x)}" aria-label="${label(x)}" tabindex="${i === Math.min(cursor, hand.length - 1) ? 0 : -1}">${face(x)}</button>`).join('')}</div>
           <div class="row controls"><p class="reason" role="status"><b>${state}</b><br /><span class="dim">${why || (mine ? `${K.RANKS[K.rankOf(picked[0])]} を${picked.length}枚出します` : '')}</span></p>
           <button type="button" data-do="clear" ${picked.length ? '' : 'disabled'}>選択解除</button><button type="button" data-do="pass" ${mine && c.trick ? '' : 'disabled'}>パス</button><button type="button" class="main" data-do="play" ${mine && picked.length && !why ? '' : 'disabled'}>出す</button></div></div>`;
     },
@@ -120,7 +136,7 @@
     FINAL(){
       const list = K.standings(G), my = list.find((e) => e.who === 0), t = me().totals, num = (n) => n.toLocaleString('en-US');
       const deals = [...new Set(G.ledger.filter((l) => l.player === 0 && l.contract).map((l) => l.contract))].map((id) => { const l = G.ledger.filter((x) => x.contract === id && x.player === 0), b = l.find((x) => x.type === 'bid'); return { def: G.names[id], round: b.round, paid: -b.amount, profit: l.reduce((s, x) => s + x.amount, 0) }; });
-      return `<div class="sheet"><h2>決算　${my.place === 1 ? 'あなたの優勝！' : `あなたは${my.place}位`}</h2><div class="scroll"><table><tr><th>順位</th><th>総資産</th><th>カード1位</th><th>カード報酬</th><th>契約の損益</th></tr>${list.map((e) => { const p = G.players[e.who]; return `<tr class="${e.who ? '' : 'me'}"><td>${e.place}位 ${p.name}</td><td>${cr(e.assets)}</td><td>${p.firsts}回</td><td>${num(p.totals.reward)}</td><td>${signed(p.totals.yield + p.totals.back + p.totals.bid)}</td></tr>`; }).join('')}</table></div></div>
+      return `<div class="sheet"><h2>決算　${my.place === 1 ? 'あなたの優勝！' : `あなたは${my.place}位`}</h2><div class="win">${Retro.image(my.place === 1 ? 'narikin' : 'jibun', 2)}<p>${['あんたが成金！ 札束風呂へどうぞ', '惜しい！ 小金持ち止まり', 'まあまあの懐ぐあい', 'すってんてん…'][my.place - 1]}</p></div><div class="scroll"><table><tr><th>順位</th><th>総資産</th><th>カード1位</th><th>カード報酬</th><th>契約の損益</th></tr>${list.map((e) => { const p = G.players[e.who]; return `<tr class="${e.who ? '' : 'me'}"><td>${e.place}位 ${p.name}</td><td>${cr(e.assets)}</td><td>${p.firsts}回</td><td>${num(p.totals.reward)}</td><td>${signed(p.totals.yield + p.totals.back + p.totals.bid)}</td></tr>`; }).join('')}</table></div></div>
         ${G.ranked ? '<div data-slot></div>' : ''}<div class="sheet"><h3>あなたの内訳</h3><p>元手 ${num(R.cash)} ＋ カード ${num(t.reward)} ＋ 収益 ${num(t.yield)} ＋ 返戻 ${num(t.back)} − 入札 ${num(-t.bid)} ＝ <b>${cr(me().cash)}</b></p>
           ${deals.length ? `<div class="scroll"><table><tr><th>契約</th><th>買った期</th><th>支払い</th><th>損益</th></tr>${deals.map((d) => `<tr><td>${R.contracts[d.def].name}</td><td>第${d.round}期</td><td>${num(d.paid)}</td><td>${signed(d.profit)}</td></tr>`).join('')}</table></div>` : '<p>契約はありませんでした。</p>'}</div>
         <div class="sheet"><h3>総資産の移り変わり</h3><div class="scroll"><table><tr><th>期</th>${me().history.map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>${G.players.map((p, i) => `<tr class="${i ? '' : 'me'}"><td>${p.name}</td>${p.history.map((v) => `<td>${num(v)}</td>`).join('')}</tr>`).join('')}</table></div>
@@ -136,6 +152,7 @@
     app.innerHTML = views[key]() + (screen === 'game' ? warn() : ''); app.dataset.view = key;
     const slot = app.querySelector('[data-slot]'); if(slot){ slot.append(ranking); ranking.hidden = false; }
     if(!same) scrollTo(0, 0);
+    if(key === 'CARD_PLAY') call();
     const hand = app.querySelector('.hand'); if(hand && same) hand.scrollLeft = scroll;
     const target = key === 'CARD_PLAY' ? (keyboard && app.querySelector('.card[tabindex="0"]')) : (at && app.querySelector(at)) || app.querySelector('.main:not(:disabled)') || app.querySelector('input:not(:disabled)');
     if(target) target.focus({ preventScroll: same && key !== 'CARD_PLAY' });
@@ -143,11 +160,11 @@
 
   /* ---------- 操作 ---------- */
   const tell = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail })); // 歴代トップ10（../ranking.js）へ
-  function start(level, seed){
-    G = K.newGame(seed ?? Math.floor(Math.random() * 1e9), level); G.names = {}; G.ranked = seed === null && level === 'normal'; tell('gamestart'); screen = 'game'; picked = []; bid = null; act();
+  function start(level, seed, local = prefs.local){
+    G = K.newGame(seed ?? Math.floor(Math.random() * 1e9), level, undefined, true, local); G.names = {}; G.ranked = seed === null && level === 'normal'; tell('gamestart'); screen = 'game'; picked = []; bid = null; act();
   }
   function toggle(id){
-    const c = G.card, hand = me().hand, same = hand.filter((x) => K.rankOf(x) === K.rankOf(id));
+    const c = G.card, hand = me().hand, same = hand.filter((x) => K.rankOf(x) === K.rankOf(id) && (!c.lock || c.lock.includes(String(K.suitOf(x)))));
     if(picked.includes(id)) picked = picked.filter((x) => x !== id);
     else if(picked.length && K.rankOf(picked[0]) === K.rankOf(id)) picked = [...picked, id];
     else picked = c.trick && same.length >= c.trick.length ? [id, ...same.filter((x) => x !== id)].slice(0, c.trick.length) : [id]; // 場と同じ枚数をまとめて選ぶ
@@ -198,7 +215,7 @@
   });
   app.addEventListener('submit', (e) => {
     e.preventDefault(); if(e.target.id !== 'setup') return;
-    const f = new FormData(e.target); audio.unlock(); start(f.get('level'), f.get('seed') === '' ? null : Number(f.get('seed')));
+    const f = new FormData(e.target); audio.unlock(); for(const k of Object.keys(R.local)) prefs.local[k] = f.getAll('local').includes(k); savePrefs(); start(f.get('level'), f.get('seed') === '' ? null : Number(f.get('seed')));
   });
   app.addEventListener('change', (e) => {
     if(e.target.name === 'def') bid = { def: e.target.value, bid: R.contracts[e.target.value].price };

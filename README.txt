@@ -14,6 +14,8 @@ NAZO.FC
 - games/signalshift/ orbitrelay/ skyparcel/  同上
 - games/cardcapital/   同上（CARD & CAPITAL）
 - games/common/      上の3本が使う共通の枠（画面遷移・保存・音）と画面テスト
+- games/common/retro.css retro.js  ガラケー時代ふうの見た目とドット絵（全ゲーム共通）
+- games/common/dot.woff2  ドット文字 DotGothic16（SIL OFL。使う字だけに削ったもの。字を増やしたら tools/font.sh で作り直す）
 - games/ranking.js   歴代トップ10（どのゲームでも使える）
 - keyword.html       キーワードエリア（中身は暗号化して assets/secret.js に入れる）
 - tools/lock.mjs     その暗号化をする道具。パスワードと元の文章はここに置かない

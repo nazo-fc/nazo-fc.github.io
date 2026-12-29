@@ -7,12 +7,12 @@
   let sim = K.createSim(1), owed = 0, inputs = [], speed = 1, clock = 0, pops = [], rings = [], full = 0;
 
   const kit = Kit({
-    ranking: 'skyparcel', key: 'skyParcel', title: ['SKY', 'PARCEL'], lead: '溜めて、離して、風の門へ荷物を届けろ',
+    ranking: 'skyparcel', key: 'skyParcel', title: ['SKY', 'PARCEL'], billing: '～おばちゃん、空を飛ぶ～', hero: ['obachan', 4], lead: 'ためて、はなして、ネギの間をくぐり抜けろ',
     help: [
       '画面かSpaceを<b>押して溜め、離すと上昇</b>。溜めるほど高く上がる。',
       '溜めている間も落ちていく。短く押すだけの方がいい場面もある。',
-      '<b>門の間</b>を通れば配送成功で100点。<b>真ん中の帯</b>を通るとパーフェクトで150点から。続けるほど増え、5回ごとに耐久が1戻る。',
-      '門を外すか、空の上端・下端に触れると耐久が1減る。3回で終わり。',
+      '<b>ネギの間</b>を通れば配送成功で100点。<b>真ん中の帯</b>を通るとパーフェクトで150点から。続けるほど増え、5回ごとに耐久が1戻る。',
+      'ネギに当たるか、空の上端・下端に触れると耐久が1減る。3回で終わり。',
       '矢印の帯は風。矢印の向きに流される。'
     ],
     best: (d) => `自己ベスト ${d.best.score}`,
@@ -38,7 +38,7 @@
 
   function react(e){
     kit.sound(e.type, e.type === 'perfect' ? sim.combo : e.type === 'release' ? -e.vy : 0);
-    if(e.type === 'perfect') pops.push({ text: `PERFECT +${e.gain}`, x: 180, y: 104, life: 0.45, big: true });
+    if(e.type === 'perfect') pops.push({ text: `お見事！ +${e.gain}`, x: 180, y: 104, life: 0.45, big: true });
     if(e.type === 'good') pops.push({ text: `+${e.gain}`, x: 180, y: 104, life: 0.45 });
     if(e.type === 'heal') pops.push({ text: '耐久 +1', x: 60, y: 104, life: 0.8 });
     if(e.type === 'damage'){ rings.push({ y: sim.q.y, life: 0.35 }); kit.buzz(70); }
@@ -56,23 +56,25 @@
   }
 
   /* ---------- 描画 ---------- */
-  const clouds = Array.from({ length: 9 }, (_, i) => ({ x: i * 90 + Math.random() * 60, y: 110 + Math.random() * 270, s: 0.6 + Math.random() * 0.8 }));
-  const isles = Array.from({ length: 5 }, (_, i) => ({ x: i * 170 + Math.random() * 90, w: 60 + Math.random() * 70, h: 16 + Math.random() * 26 }));
-  const text = (t, x, y, size, color, align = 'left') => { g.font = `700 ${size}px system-ui,sans-serif`; g.textAlign = align; g.fillStyle = color; g.fillText(t, x, y); };
-  const sky = g.createLinearGradient(0, 80, 0, 560);
-  sky.addColorStop(0, '#4f9cc9'); sky.addColorStop(0.65, '#a9d3e2'); sky.addColorStop(1, '#ffe0b8');
+  const T = stage.t, text = (t, x, y, size, color, align) => Retro.text(T, t, x, y, size, color, align);
+  const clouds = Array.from({ length: 7 }, (_, i) => ({ x: i * 116 + Math.random() * 60, y: 110 + Math.random() * 210, s: 0.7 + Math.random() * 0.7 }));
+  const flats = Array.from({ length: 9 }, (_, i) => ({ x: i * 95 + Math.random() * 20, w: 56 + Math.floor(Math.random() * 3) * 12, h: 60 + Math.floor(Math.random() * 5) * 16, color: ['#d98a7a', '#c97a92', '#e0a070'][i % 3], shop: i % 4 === 1 }));
+  const SKY = ['#4f7fe0', '#6f8fe8', '#9a94e6', '#c99ad8', '#f0a0b8', '#ffb48c', '#ffd07a'];
 
+  // 夕焼けの団地
   function scenery(x){
-    g.fillStyle = sky; g.fillRect(0, 0, C.width, C.height);
-    g.fillStyle = '#c3e1ea';
+    SKY.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, 80 + i * 66, C.width, 70); });
+    g.fillStyle = '#ff6a4a'; g.beginPath(); g.arc(270, 440, 46, 0, 7); g.fill(); g.fillStyle = '#ffb48c'; for(let i = 0; i < 4; i++) g.fillRect(220, 440 + i * 12, 100, 2 + i);
     for(const c of clouds){
-      const cx = ((c.x - x * 0.15 * c.s) % 810 + 810) % 810 - 90;
-      for(const [dx, dy, r] of [[0, 0, 16], [18, -7, 20], [40, 0, 15]]){ g.beginPath(); g.arc(cx + dx * c.s, c.y + dy * c.s, r * c.s, 0, 7); g.fill(); }
-      g.fillRect(cx, c.y, 40 * c.s, 15 * c.s);
+      const cx = ((c.x - x * 0.15 * c.s) % 812 + 812) % 812 - 90;
+      for(const [color, down] of [['#e8b8e0', 5], ['#fff', 0]]){ g.fillStyle = color; for(const [dx, dy, r] of [[0, 0, 13], [17, -8, 17], [38, 0, 13]]){ g.beginPath(); g.arc(cx + dx * c.s, c.y + down + dy * c.s, r * c.s, 0, 7); g.fill(); } g.fillRect(cx, c.y + down, 38 * c.s, 13 * c.s); }
     }
-    g.fillStyle = '#7fb4c4'; g.fillRect(0, 528, C.width, 40);
-    g.fillStyle = '#6fa39f';
-    for(const i of isles){ const ix = ((i.x - x * 0.3) % 850 + 850) % 850 - 140; g.beginPath(); g.ellipse(ix + i.w / 2, 530, i.w / 2, i.h, 0, Math.PI, 0); g.fill(); }
+    for(const f of flats){
+      const fx = Math.round(((f.x - x * 0.35) % 855 + 855) % 855 - 100), top = C.bottom - f.h;
+      g.fillStyle = f.color; g.fillRect(fx, top, f.w, f.h); g.fillStyle = 'rgba(60,20,60,.35)'; g.fillRect(fx, top, f.w, 5);
+      for(let wy = top + 12; wy < C.bottom - 8; wy += 16) for(let wx = fx + 6; wx < fx + f.w - 8; wx += 13){ g.fillStyle = (wx - fx + wy) % 3 ? '#ffe9a0' : '#7a4a70'; g.fillRect(wx, wy, 8, 8); }
+      if(f.shop){ g.fillStyle = '#e02a3a'; g.fillRect(fx + 4, top - 16, 34, 16); g.fillStyle = '#fff'; g.fillRect(fx + 8, top - 12, 26, 8); }
+    }
   }
   function wind(w, x){
     const left = C.planeX + w.x - x, up = w.power < 0, strong = Math.abs(w.power) > 150;
@@ -86,28 +88,32 @@
       g.beginPath(); g.moveTo(ax, ay - 12 * s); g.lineTo(ax, ay + 12 * s); g.moveTo(ax - 7, ay + 4 * s); g.lineTo(ax, ay + 12 * s); g.lineTo(ax + 7, ay + 4 * s); g.stroke();
     }
   }
+  // 門は巨大なネギ。白い根元が画面の端、青い葉の先が隙間の側
+  function negi(at, from, to, miss){
+    const dir = Math.sign(to - from), long = Math.abs(to - from), y = (n) => dir > 0 ? from + n : from - n, box = (dx, n, w, h, color) => { g.fillStyle = color; g.fillRect(at + dx, Math.min(y(n), y(n + h)), w, h); };
+    const body = long - 34, green = Math.min(body, 60);
+    box(-8, 0, 16, body, '#1b1020'); box(-6, 0, 12, body, '#fbfff0'); box(2, 0, 3, body, '#cfe0b8');
+    box(-6, body - green, 12, green, '#c8ec90'); box(-6, body - green * 0.55, 12, green * 0.55, '#7fd058');
+    // 葉は3枚に割れて、先がちょうど隙間の端に届く
+    const leaf = (tip, end, w, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(at - w, y(body - 14)); g.lineTo(at + tip - 3, y(end)); g.lineTo(at + tip + 3, y(end)); g.lineTo(at + w, y(body - 14)); g.fill(); };
+    const colors = miss ? ['#a01818', '#e8302a'] : ['#1f8038', '#38b24a'];
+    for(const [tip, end] of [[-14, long - 7], [14, long - 7], [0, long]]){ leaf(tip, end, 9, '#1b1020'); leaf(tip, end - 3, 6, colors[tip ? 0 : 1]); }
+  }
   function gate(e, x){
     const at = C.planeX + e.x - x; if(at < -40 || at > C.width + 40) return;
     const top = e.y - e.open / 2, bottom = e.y + e.open / 2, done = e.state !== 'ahead';
-    g.globalAlpha = done ? 0.45 : 1;
-    g.fillStyle = '#17344d'; g.fillRect(at - 5, C.top, 10, top - C.top); g.fillRect(at - 5, bottom, 10, C.bottom - bottom);
-    g.fillStyle = e.state === 'miss' ? '#e2502a' : '#fff';
-    g.fillRect(at - 13, top - 8, 26, 8); g.fillRect(at - 13, bottom, 26, 8);
-    // 真ん中の帯（パーフェクトの範囲）と、少し手前の荷札
-    g.strokeStyle = '#17344d'; g.lineWidth = 2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(at, top); g.lineTo(at, bottom); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#e8641b'; g.fillRect(at - 3, e.y - C.perfect, 6, C.perfect * 2);
-    if(!done){ g.fillStyle = '#fff'; g.fillRect(at - 28, e.y - 7, 16, 14); g.strokeStyle = '#e8641b'; g.strokeRect(at - 28, e.y - 7, 16, 14); g.beginPath(); g.moveTo(at - 20, e.y - 7); g.lineTo(at - 20, e.y + 7); g.stroke(); }
+    g.globalAlpha = done ? 0.5 : 1;
+    negi(at, C.top, top, e.state === 'miss'); negi(at, C.bottom, bottom, e.state === 'miss');
+    // 真ん中の帯（パーフェクトの範囲）
+    g.fillStyle = '#fff'; for(let y = top + 4; y < bottom - 4; y += 9) g.fillRect(at - 1, y, 2, 4);
+    g.fillStyle = '#1b1020'; g.fillRect(at - 6, e.y - C.perfect - 2, 12, C.perfect * 2 + 4); g.fillStyle = '#ffe14a'; g.fillRect(at - 4, e.y - C.perfect, 8, C.perfect * 2); g.fillStyle = '#e8302a'; g.fillRect(at - 4, e.y - 2, 8, 4);
     g.globalAlpha = 1;
-    if(e.state === 'perfect') text('◎', at, top - 14, 16, '#17344d', 'center');
-    if(e.state === 'miss') text('×', at, top - 14, 18, '#a82c0d', 'center');
+    if(e.state === 'perfect') text('◎', at, top - 16, 22, '#ffe14a', 'center');
+    if(e.state === 'miss') text('×', at, top - 16, 24, '#ff7a6a', 'center');
   }
   function plane(x, y, vy, charge){
-    g.save(); g.translate(x, y); g.rotate(Math.max(-0.4, Math.min(0.35, vy / 700)));
-    g.lineJoin = 'round'; g.strokeStyle = '#17344d'; g.lineWidth = 2;
-    const face = (color, ...p) => { g.fillStyle = color; g.beginPath(); p.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](a, b)); g.closePath(); g.fill(); g.stroke(); };
-    face('#ff8a3c', [16, 0], [-14, 12], [-8, 2]); face('#fff', [16, 0], [-15, -11], [-8, 2]);
-    g.restore();
-    if(charge > 0){ g.strokeStyle = '#e8641b'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge); g.stroke(); }
+    Retro.put(g, 'obachan', x, y, 1.2, Math.max(-0.4, Math.min(0.35, vy / 700)));
+    if(charge > 0){ g.strokeStyle = '#1b1020'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge); g.stroke(); g.strokeStyle = charge === 1 ? '#fff' : '#ffe14a'; g.lineWidth = 4; g.stroke(); }
   }
 
   function draw(state, dt){
@@ -115,29 +121,29 @@
     const title = state === 'title' || state === 'help', q = sim.q, x = title ? clock * 40 : sim.x;
     $('pause').hidden = title;
     scenery(x);
-    if(title){ plane(180, 120 + Math.sin(clock * 2) * 8, Math.cos(clock * 2) * 80, 0); return; }
+    if(title){ g.fillStyle = '#ffd07a'; g.fillRect(0, C.bottom, C.width, 90); g.fillStyle = SKY[0]; g.fillRect(0, 0, C.width, 80); return; }
     if(state === 'play'){ for(const l of [pops, rings]) l.forEach((p) => { p.life -= dt; }); pops = pops.filter((p) => p.life > 0); rings = rings.filter((r) => r.life > 0); full = Math.max(0, full - dt); }
     sim.course.winds.forEach((w) => wind(w, x)); sim.course.gates.forEach((e) => gate(e, x));
     const charge = q.held === null ? 0 : Math.min(1, (sim.tick - q.held) / C.chargeTicks);
     if(charge === 1 && !draw.full) full = 0.12; draw.full = charge === 1;
-    g.fillStyle = '#17344d'; g.fillRect(0, 0, C.width, C.top); g.fillRect(0, C.bottom, C.width, C.height - C.bottom);
-    g.fillStyle = '#fff'; g.fillRect(0, C.top - 2, C.width, 2); g.fillRect(0, C.bottom, C.width, 2);
+    g.fillStyle = '#5a1f78'; g.fillRect(0, 0, C.width, C.top); g.fillRect(0, C.bottom, C.width, C.height - C.bottom);
+    g.fillStyle = '#1b1020'; g.fillRect(0, C.top - 6, C.width, 6); g.fillRect(0, C.bottom, C.width, 6); g.fillStyle = '#ffe14a'; g.fillRect(0, C.top - 4, C.width, 2); g.fillRect(0, C.bottom + 2, C.width, 2);
     plane(C.planeX, q.y, q.vy, charge);
     for(const r of rings){ g.strokeStyle = '#d63a10'; g.lineWidth = 5; g.beginPath(); g.arc(C.planeX, r.y, 20 + (0.35 - r.life) * 90, 0, 7); g.stroke(); }
 
-    text('SCORE', 12, 22, 12, '#bcd3e4'); text(String(sim.score).padStart(6, '0'), 12, 44, 24, '#fff');
-    text('BEST', 160, 22, 12, '#bcd3e4'); text(String(Math.max(kit.data.best.score, sim.score)).padStart(6, '0'), 160, 42, 17, '#fff');
-    for(let i = 0; i < C.hp; i++){ g.strokeStyle = '#ffb067'; g.lineWidth = 2; g.strokeRect(13 + i * 20, 54, 13, 13); if(i < sim.hp){ g.fillStyle = '#ffb067'; g.fillRect(13 + i * 20, 54, 13, 13); } }
-    if(sim.combo) text(`PERFECT × ${sim.combo}`, 160, 67, 15, '#ffe08a');
-    for(const p of pops) text(p.text, p.x, p.y, p.big ? 20 : 16, '#17344d', 'center');
+    text('とくてん', 12, 20, 14, '#ffb8e0'); text(String(sim.score).padStart(6, '0'), 12, 45, 26, '#fff');
+    text('ベスト', 160, 20, 14, '#ffb8e0'); text(String(Math.max(kit.data.best.score, sim.score)).padStart(6, '0'), 160, 42, 17, '#fff');
+    for(let i = 0; i < C.hp; i++){ text(i < sim.hp ? '♥' : '♡', 11 + i * 23, 69, 21, i < sim.hp ? '#ff5a7a' : '#c8a0d8'); }
+    if(sim.combo) text(`${sim.combo}連続！`, 160, 68, 18, '#ffe14a');
+    for(const p of pops) text(p.text, p.x, p.y, p.big ? 28 : 22, p.big ? '#ffe14a' : '#fff', 'center');
 
     // 溜めゲージ
     const locked = sim.tick - q.released < C.lockTicks;
-    text('充填', 14, 599, 14, locked ? '#7f99ab' : '#fff');
-    g.fillStyle = '#0e2234'; g.fillRect(54, 584, 292, 20);
-    g.fillStyle = full > 0 ? '#fff' : locked ? '#7f99ab' : '#ffb067'; g.fillRect(54, 584, 292 * (locked ? 1 - (sim.tick - q.released) / C.lockTicks : charge), 20);
-    g.fillStyle = '#17344d'; for(const p of [1 / 3, 2 / 3]) g.fillRect(54 + 292 * p, 584, 2, 20);
-    if(kit.data.settings.showHelp && kit.data.stats.runs < 2) text('押して溜めて、離す', 180, 628, 16, '#ffe08a', 'center');
+    text('ため', 14, 601, 17, locked ? '#c8a0d8' : '#fff');
+    g.fillStyle = '#fff'; g.fillRect(50, 580, 300, 28); g.fillStyle = '#1b1020'; g.fillRect(52, 582, 296, 24);
+    g.fillStyle = full > 0 ? '#fff' : locked ? '#8a6a9a' : charge > 0.66 ? '#f4483c' : charge > 0.33 ? '#ff9a2a' : '#ffe14a'; g.fillRect(54, 584, 292 * (locked ? 1 - (sim.tick - q.released) / C.lockTicks : charge), 20);
+    g.fillStyle = '#1b1020'; for(const p of [1 / 3, 2 / 3]) g.fillRect(54 + 292 * p, 584, 2, 20);
+    if(kit.data.settings.showHelp && kit.data.stats.runs < 2) text('押してためて、はなす！', 180, 631, 18, '#ffe14a', 'center');
     if(DEBUG){
       g.strokeStyle = '#f0f'; g.lineWidth = 1; g.beginPath(); g.arc(C.planeX, q.y, C.radius, 0, 7); g.stroke();
       text(`seed ${sim.seed} t ${(sim.tick / 60).toFixed(1)} vy ${q.vy.toFixed(0)}`, 8, 574, 11, '#fff');

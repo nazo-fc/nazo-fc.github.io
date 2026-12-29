@@ -8,15 +8,18 @@
   <link rel="stylesheet" href="../common/kit.css" />
   <link rel="stylesheet" href="../common/ranking.css" />
   <style>
-    :root{--bg:#17344d; --panel:#1b3d5a; --line:#5f8fb0; --accent:#ffb067; --on:#2a1300; --mark:#ffe08a; --dim:#bcd3e4}
+    :root{--bg:#5a1f78; --line:#a878c8; --mark:#ffe14a; --dim:#e8d0f4}
     #pause{position:absolute; right:calc(8 * var(--u)); top:calc(12 * var(--u)); width:max(44px, calc(44 * var(--u))); height:max(44px, calc(44 * var(--u))); padding:0}
   </style>
+  <link rel="stylesheet" href="../common/retro.css" />
+  <style>:root{--win1:#8a2f9a; --win2:#4a1468; --c1:#ffc46a; --c2:#ffb24a}</style>
 </head>
 <body>
   <div id="app"><div class="stage" id="stage">
     <canvas id="view" role="img" aria-label="ゲーム画面"></canvas>
     <button type="button" id="pause" aria-label="ポーズ">Ⅱ</button>
   </div></div>
+  <script src="../common/retro.js"></script>
   <script src="../common/random.js"></script>
   <script src="../common/kit.js"></script>
   <script src="./core.js"></script>

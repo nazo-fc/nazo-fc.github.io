@@ -8,11 +8,13 @@
   <link rel="stylesheet" href="../common/kit.css" />
   <link rel="stylesheet" href="../common/ranking.css" />
   <style>
-    :root{--bg:#0a0f22; --panel:#151d3a; --line:#40507e; --accent:#9fdcff; --mark:#ffcf4d}
+    :root{--bg:#1a0f4a; --line:#7a6ac8; --mark:#ffe14a}
     #pause{position:absolute; right:calc(8 * var(--u)); top:calc(10 * var(--u)); width:max(44px, calc(44 * var(--u))); height:max(44px, calc(44 * var(--u))); padding:0}
-    #switch{position:absolute; left:calc(20 * var(--u)); top:calc(520 * var(--u)); width:calc(320 * var(--u)); height:calc(104 * var(--u)); font-size:calc(22 * var(--u)); font-weight:700; border-width:2px; border-radius:calc(52 * var(--u)); touch-action:none}
+    #switch{position:absolute; left:calc(20 * var(--u)); top:calc(520 * var(--u)); width:calc(320 * var(--u)); height:calc(104 * var(--u)); font-size:calc(22 * var(--u)); touch-action:none}
     #switch.wait{color:var(--dim); border-style:dashed}
   </style>
+  <link rel="stylesheet" href="../common/retro.css" />
+  <style>:root{--win1:#3a2aa8; --win2:#1a0f5a; --c1:#2c1868; --c2:#23115a} #switch{font-size:calc(28 * var(--u)); color:#fff; text-shadow:2px 2px #0c4a18; background:linear-gradient(#d8ffc0 0 8%,#4cc850 10% 48%,#1f9a38 52% 100%); border-width:5px; border-color:#d8ffc0 #0c4a18 #0c4a18 #d8ffc0} #switch.wait{color:#e8ffe0; background:#4a7a50}</style>
 </head>
 <body>
   <div id="app"><div class="stage" id="stage">
@@ -20,6 +22,7 @@
     <button type="button" id="pause" aria-label="ポーズ">Ⅱ</button>
     <button type="button" id="switch">軌道切替</button>
   </div></div>
+  <script src="../common/retro.js"></script>
   <script src="../common/random.js"></script>
   <script src="../common/kit.js"></script>
   <script src="./core.js"></script>

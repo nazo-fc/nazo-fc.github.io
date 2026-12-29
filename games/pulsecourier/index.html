@@ -58,11 +58,13 @@
     @media (orientation:landscape){#rotate{display:none}}
     @media (max-height:460px){.panel p{margin:4px 0} .buttons{margin-top:8px} #big{font-size:26px} dl{margin:4px auto; grid-template-columns:repeat(4,auto); max-width:none} .solid{padding:10px 16px}}
   </style>
+  <link rel="stylesheet" href="../common/retro.css" />
+  <style>:root{--win1:#a82a5a; --win2:#5a1044; --c1:#3a1a5a; --c2:#32144e} #hud,#foot{color:#fff; text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink)} #score{font-weight:400; font-size:24px} #shield{color:#ff5a7a; font-size:24px} #track{height:12px; border:2px solid #fff; background:var(--ink)} #fill{background:#6fdc4a} #combo{font-weight:400 !important} #combo.hot{color:#ffe14a} .icon{text-shadow:none}</style>
 </head>
 <body>
   <div id="app">
     <div class="bar" id="hud">
-      <span id="score">SCORE 0</span>
+      <span id="score">0点</span>
       <span id="time">00:00 / 01:00</span>
       <span class="right"><span id="shield" role="img"></span>
         <button type="button" class="icon" id="mute" aria-label="音を消す">♪</button>
@@ -72,8 +74,10 @@
     <div class="bar" id="foot"><span id="combo"></span><div id="track"><div id="fill"></div></div></div>
 
     <section class="overlay" id="title"><div class="panel">
+      <div id="heroHere"></div>
       <h1>PULSE <span>COURIER</span></h1>
-      <p>重力を反転して、夜の輸送回廊を60秒駆け抜けろ</p>
+      <p class="billing">～出前のにいちゃん、天井を走る～</p>
+      <p>重力をひっくり返して、夜の商店街を60秒駆け抜けろ</p>
       <p>自己ベスト <b id="titleBest">0</b></p>
       <div class="buttons"><button type="button" class="main" id="start">スタート</button></div>
       <div class="buttons"><button type="button" id="openGuide">操作ガイド</button><button type="button" id="openRanking">ランキング</button><button type="button" id="openSettings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>
@@ -85,8 +89,8 @@
       <h2>操作ガイド</h2>
       <ul class="guide">
         <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 30V10l-6 7M13 10l6 7M27 10v20l-6-7M27 30l6-7" fill="none" stroke="#5fe3ff" stroke-width="3"/></svg><span><b>押すたびに重力が上下反転。</b>タップ、クリック、Spaceのどれでも。勢いは残るので早めに押す</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6l14 14-14 14L6 20z" fill="#ffc247"/></svg><span><b>ビーコンを取ると得点。</b>続けて取ると倍率アップ。逃すと連続が途切れる</span></li>
-        <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l16 16-16 16L4 20z" fill="#0c1833" stroke="#fff" stroke-width="3"/><path d="M20 13v14M13 20h14" stroke="#fff" stroke-width="4"/></svg><span><b>＋印はシールドも1回復。</b>設備と上下の壁に触れると1減り、0で失敗</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><image id="picRamen" width="40" height="40"/></svg><span><b>ラーメンを取ると得点。</b>続けて取ると倍率アップ。逃すと連続が途切れる</span></li>
+        <li><svg viewBox="0 0 40 40" aria-hidden="true"><image id="picKusuri" width="40" height="40"/></svg><span><b>薬箱は♥も1回復。</b>柵と上下の壁に触れると1減り、0で失敗</span></li>
       </ul>
       <p class="dim">Esc：ポーズ　M：消音</p>
       <div class="buttons"><button type="button" class="main" id="guideOk">わかった</button></div>
@@ -125,6 +129,7 @@
       <div class="buttons"><button type="button" id="resetBest">自己ベストを消す</button><button type="button" class="main" id="closeSettings">閉じる</button></div>
     </div></section>
   </div>
+  <script src="../common/retro.js"></script>
   <script src="./core.js"></script>
   <script src="./course.js"></script>
   <script src="./app.js"></script>

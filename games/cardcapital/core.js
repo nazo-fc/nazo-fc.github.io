@@ -14,8 +14,15 @@ const CapitalCore = (() => {
       renew: { name: '再生設備', role: '資本を集中', price: 1500, term: 3, yield: 240, back: 1500, rate: { boom: 11500, normal: 10000, slump: 8000 } }
     },
     forecasts: { bull: { name: '強気', odds: { boom: 60, normal: 30, slump: 10 } }, flat: { name: '中立', odds: { boom: 25, normal: 50, slump: 25 } }, bear: { name: '弱気', odds: { boom: 10, normal: 30, slump: 60 } } },
+    // 大富豪のローカルルール。on は最初から入れておくもの
+    local: {
+      eight: { name: '8切り', on: true, text: '8を出すと場が流れ、出した人からもう一度始まる' },
+      jack: { name: 'イレブンバック', on: true, text: 'Jを出すと、場が流れるまで強さが逆になる' },
+      five: { name: '5飛ばし', on: false, text: '5を出した枚数だけ、次の人を飛ばす' },
+      lock: { name: 'しばり', on: false, text: '場と同じマークで出すと、場が流れるまでそのマークしか出せない' }
+    },
     economies: { boom: '好況', normal: '平常', slump: '不況' },
-    ai: { count: 0.44, keep: 2.94, take: -0.22, finish: 7.67, strong: 3.57, revolution: 0.69, pass: -3.59, easyPass: 0.1, reserve: 500, reservePenalty: 8, spread: 120, chance: { open: 0.5, above: 0.7, more: 0.1, same: 0.5, sameRich: 1, below: 0.02 }, style: { careful: 1.5, standard: 1, bold: 0.4 } }
+    ai: { count: 0.44, keep: 2.94, take: -0.22, finish: 7.67, strong: 3.57, revolution: 0.69, pass: -3.59, cut: 1, easyPass: 0.1, reserve: 500, reservePenalty: 8, spread: 120, chance: { open: 0.5, above: 0.7, more: 0.1, same: 0.5, sameRich: 1, below: 0.02 }, style: { careful: 1.5, standard: 1, bold: 0.4 } }
   });
   const R = RULES, STATES = ['boom', 'normal', 'slump'];
   const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'], SUITS = ['♣', '♦', '♥', '♠'];
@@ -26,22 +33,32 @@ const CapitalCore = (() => {
   function draw(G, stream, use){ const r = new Random(G.random[stream]); const v = use(r); G.random[stream] = r.a; return v; }
 
   /* ---------- 大富豪 ---------- */
-  // 出せない理由。出せるなら null
-  function refuse(hand, trick, revolution, cards){
+  const suitsOf = (cards) => cards.map(suitOf).sort().join('');
+  // いま強さが逆か。革命とイレブンバックが重なると元に戻る
+  const flipped = (c) => c.revolution !== !!c.back;
+  // 出せない理由。出せるなら null。revolution は「いま逆か」、lock はしばりのマーク（なければ null）
+  function refuse(hand, trick, revolution, cards, lock = null){
     if(!cards.length) return 'カードを選んでください';
     if(new Set(cards).size !== cards.length || cards.some((c) => !hand.includes(c))) return '手札にないカードです';
     if(cards.some((c) => rankOf(c) !== rankOf(cards[0]))) return '同じ数字だけを組にできます';
     if(!trick) return null;
     if(cards.length !== trick.length) return `場と同じ${trick.length}枚で出します`;
     if(power(rankOf(cards[0]), revolution) <= power(rankOf(trick[0]), revolution)) return `場の${RANKS[rankOf(trick[0])]}より強い数字が必要です`;
+    if(lock && suitsOf(cards) !== lock) return `しばり中です。${[...lock].map((s) => SUITS[s]).join('')}で出します`;
     return null;
   }
   function groups(hand){ const m = new Map(); for(const c of [...hand].sort((a, b) => a - b)) m.set(rankOf(c), [...(m.get(rankOf(c)) || []), c]); return m; }
-  function legalSets(hand, trick, revolution){
+  function legalSets(hand, trick, revolution, lock = null){
     const list = [];
-    for(const cards of groups(hand).values()) for(let n = 1; n <= cards.length; n++){ const set = cards.slice(0, n); if(!refuse(hand, trick, revolution, set)) list.push(set); }
+    for(let cards of groups(hand).values()){
+      if(lock) cards = cards.filter((c) => lock.includes(String(suitOf(c))));
+      for(let n = 1; n <= cards.length; n++){ const set = cards.slice(0, n); if(!refuse(hand, trick, revolution, set, lock)) list.push(set); }
+    }
     return list;
   }
+  // いまの場での「出せる組」と「出せない理由」
+  const setsFor = (G, who) => legalSets(G.players[who].hand, G.card.trick, flipped(G.card), G.card.lock);
+  const whyNot = (G, who, cards) => refuse(G.players[who].hand, G.card.trick, flipped(G.card), cards, G.card.lock);
   const after = (i) => (i + 1) % 4;
   function nextOf(from, ok){ for(let i = after(from), n = 0; n < 4; i = after(i), n++) if(ok(i)) return i; return null; }
 
@@ -50,29 +67,31 @@ const CapitalCore = (() => {
     draw(G, 'deck', (r) => { for(let i = 51; i > 0; i--){ const j = r.int(0, i); [deck[i], deck[j]] = [deck[j], deck[i]]; } });
     G.players.forEach((p, i) => { p.hand = deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b); });
     const lead = G.round === 1 ? G.players.findIndex((p) => p.hand.includes(1)) : G.players.findIndex((p) => p.rank === 4); // 1 = 3♦
-    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, played: [], log: [] };
+    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, played: [], log: [] };
     G.phase = 'CARD_PLAY';
   }
-  function moveOn(G){
-    const c = G.card, active = (i) => i !== c.last && !c.passed.includes(i) && !c.finished.includes(i);
-    const next = nextOf(c.turn, active);
-    if(next !== null){ c.turn = next; return; }
+  function moveOn(G, skip = 0, cut = false){
+    const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !c.finished.includes(i));
+    if(!cut && waiting.length > skip){ c.turn = waiting[skip]; return; }
     // 場が流れる
     const lead = c.finished.includes(c.last) ? nextOf(c.last, (i) => !c.finished.includes(i)) : c.last;
-    c.trick = null; c.last = null; c.passed = []; c.turn = lead; c.log.push({ clear: true, lead });
+    c.trick = null; c.last = null; c.passed = []; c.back = false; c.lock = null; c.turn = lead; c.log.push({ clear: true, lead });
   }
   function play(G, who, cards){
     const c = G.card;
     if(G.phase !== 'CARD_PLAY' || c.turn !== who) return '今は出せません';
-    const p = G.players[who], why = refuse(p.hand, c.trick, c.revolution, cards);
+    const p = G.players[who], why = whyNot(G, who, cards), local = G.local || {}, rank = RANKS[rankOf(cards[0])];
     if(why) return why;
     p.hand = p.hand.filter((x) => !cards.includes(x));
+    const lock = !!local.lock && !!c.trick && !c.lock && suitsOf(c.trick) === suitsOf(cards), cut = !!local.eight && rank === '8', back = !!local.jack && rank === 'J', skip = local.five && rank === '5' ? cards.length : 0;
+    if(lock) c.lock = suitsOf(cards);
+    if(back) c.back = !c.back;
     c.trick = [...cards]; c.last = who; c.played.push(...cards);
     if(cards.length === 4) c.revolution = !c.revolution;
-    c.log.push({ who, cards: [...cards], revolution: cards.length === 4 });
+    c.log.push({ who, cards: [...cards], revolution: cards.length === 4, cut, back, lock, skip });
     if(!p.hand.length) c.finished.push(who);
     if(c.finished.length === 3){ c.finished.push([0, 1, 2, 3].find((i) => !c.finished.includes(i))); settleCards(G); }
-    else moveOn(G);
+    else moveOn(G, skip, cut);
     return null;
   }
   function pass(G, who){
@@ -108,10 +127,10 @@ const CapitalCore = (() => {
   }
 
   /* ---------- 期の進行 ---------- */
-  function newGame(seed, difficulty = 'normal', styles = ['standard', 'careful', 'standard', 'bold'], human = true){
+  function newGame(seed, difficulty = 'normal', styles = ['standard', 'careful', 'standard', 'bold'], human = true, local = Object.fromEntries(Object.entries(R.local).map(([k, v]) => [k, v.on]))){
     const names = ['あなた', 'CPU A', 'CPU B', 'CPU C'];
     const G = {
-      version: R.version, seed, difficulty, round: 0, phase: 'NEW', economy: 'normal', forecast: null,
+      version: R.version, seed, difficulty, local: { ...local }, round: 0, phase: 'NEW', economy: 'normal', forecast: null,
       random: Object.fromEntries(['deck', 'market', 'forecast', 'economy', 'cpu', 'tie'].map((k, i) => [k, Random.mix(seed, i + 1)])),
       players: names.map((name, i) => ({ name, cpu: !(human && i === 0), style: styles[i], cash: R.cash, contracts: [], hand: [], rank: null, ranks: [], firsts: 0, totals: { reward: 0, yield: 0, back: 0, bid: 0 }, history: [] })),
       card: null, offers: [], orders: [], report: [], result: [], rivals: {}, ledger: [], serial: 0
@@ -208,25 +227,25 @@ const CapitalCore = (() => {
      CPUに渡すのは下の「見えているもの」だけ。他人の手札、先の乱数、人の未確定の入札は入れない。 */
   function cardView(G, who){
     const c = G.card;
-    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !c.finished.includes(i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
+    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, back: !!c.back, lock: c.lock || null, local: { ...G.local }, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !c.finished.includes(i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
   }
   function chooseCards(view, r){
-    const { hand, trick, revolution } = view, sets = legalSets(hand, trick, revolution), W = R.ai;
+    const { hand, trick, revolution, local } = view, now = flipped(view), sets = legalSets(hand, trick, now, view.lock), W = R.ai;
     if(!sets.length) return null;
     if(view.difficulty === 'easy'){
       if(trick && r.next() < W.easyPass) return null;
-      const low = (s) => power(rankOf(s[0]), revolution);
+      const low = (s) => power(rankOf(s[0]), now);
       return sets.sort((a, b) => trick ? low(a) - low(b) : b.length - a.length || low(a) - low(b))[0];
     }
     const left = Array(13).fill(4); for(const c of [...view.played, ...hand]) left[rankOf(c)]--; // 他の3人が持つ枚数
     const own = groups(hand), strength = (cards, rev) => cards.length ? cards.reduce((s, c) => s + power(rankOf(c), rev), 0) / cards.length / 12 : 0;
     let best = trick ? { value: W.pass, set: null } : { value: -Infinity, set: null };
     for(const set of sets){
-      const rank = rankOf(set[0]), n = set.length, rev = n === 4 ? !revolution : revolution, rest = hand.filter((c) => !set.includes(c));
-      const above = left.filter((k, i) => k >= n && power(i, rev) > power(rank, rev)).length;
+      const rank = rankOf(set[0]), n = set.length, rev = n === 4 ? !revolution : revolution, cut = local.eight && RANKS[rank] === '8', turned = rev !== (view.back !== !!(local.jack && RANKS[rank] === 'J')), rest = hand.filter((c) => !set.includes(c));
+      const above = cut ? 0 : left.filter((k, i) => k >= n && power(i, turned) > power(rank, turned)).length;
       const kinds = groups(rest).size, str = power(rank, revolution) / 12;
       const value = n * W.count + (own.get(rank).length === n ? W.keep : 0) + W.take / (1 + above) + W.finish * (kinds === 0 ? 1 : kinds === 1 ? 0.6 : kinds === 2 ? 0.3 : 0)
-        - W.strong * str * (kinds <= 1 ? 0 : 1) + (n === 4 ? W.revolution * (strength(rest, rev) - strength(rest, revolution)) : 0);
+        + (cut ? W.cut : 0) - W.strong * str * (kinds <= 1 ? 0 : 1) + (n === 4 ? W.revolution * (strength(rest, rev) - strength(rest, revolution)) : 0);
       if(value > best.value + 1e-9 || (Math.abs(value - best.value) <= 1e-9 && r.next() < 0.5)) best = { value, set };
     }
     return best.set;
@@ -291,6 +310,6 @@ const CapitalCore = (() => {
       return null;
     }catch{ return '中身が足りません'; }
   }
-  return { RULES, RANKS, SUITS, rankOf, suitOf, power, refuse, groups, legalSets, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
+  return { RULES, RANKS, SUITS, rankOf, suitOf, power, refuse, groups, legalSets, flipped, setsFor, whyNot, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
 })();
 if(typeof module !== 'undefined') module.exports = CapitalCore;

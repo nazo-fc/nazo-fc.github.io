@@ -8,17 +8,17 @@
   const grid = $('grid');
   const cells = Array.from({ length: S.CELLS }, () => { const d = document.createElement('div'); d.className = 'cell'; grid.append(d); return d; });
   grid.insertAdjacentHTML('beforeend', `
-    <div id="data"><svg viewBox="0 0 40 40"><path id="gem" fill="#fff" stroke="#0b1424" stroke-width="2" d=""/><text id="worth" x="20" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#0b1424"></text></svg></div>
-    <div id="robot"><svg viewBox="0 0 40 40"><path d="M20 1v7" stroke="#eafffa" stroke-width="3"/><circle cx="20" cy="2" r="3" fill="#eafffa"/><rect class="body" x="4" y="8" width="32" height="24" rx="6" fill="#58d6bd" stroke="#04141a" stroke-width="2"/><rect x="9" y="14" width="22" height="9" rx="4" fill="#04141a"/><circle cx="15" cy="18.5" r="2.5" fill="#fff"/><circle cx="25" cy="18.5" r="2.5" fill="#fff"/><path d="M7 36h10M23 36h10" stroke="#eafffa" stroke-width="5"/><path class="badge" d="M33 0l7 7-7 7-7-7z" fill="#fff" stroke="#04141a" stroke-width="2"/></svg></div>`);
+    <div id="data">${Retro.image('denchi', 1, 'chara')}<b id="worth"></b></div>
+    <div id="robot">${Retro.image('occhan', 1, 'chara')}<b class="badge">＋</b></div>`);
   const place = (e, x, y) => { e.style.transform = `translate(calc(var(--cell) * ${x}), calc(var(--cell) * ${y}))`; };
 
   const kit = Kit({
-    ranking: 'signalshift', key: 'signalShift', title: ['SIGNAL', 'SHIFT'], lead: '次に光る床を読んで、1マス先へ逃げろ',
+    ranking: 'signalshift', key: 'signalShift', title: ['SIGNAL', 'SHIFT'], billing: '～おっちゃん、感電寸前～', hero: ['occhan', 4], lead: 'ビリビリくる畳を見抜いて、となりへ逃げろ',
     help: [
       '方向ボタンか矢印キー（WASDも可）で、上下左右に1マス動く。',
-      '<b>！と斜線の床</b>は、ゲージが尽きた瞬間に放電する。その瞬間に乗っていると耐久が1減り、3回で終わり。',
-      'それまでは通り抜けても平気。放電した後の床に入っても平気。',
-      '<b>数字の付いたひし形</b>を取って無傷で終えると得点。毎回続けて取ると倍率が上がる。40は危ない床の上にある。'
+      '<b>！と斜線の畳</b>は、ゲージが尽きた瞬間に放電する。その瞬間に乗っていると耐久が1減り、3回で終わり。',
+      'それまでは通り抜けても平気。放電した後の畳に入っても平気。',
+      '<b>数字の付いた電池</b>を取って無傷で終えると得点。毎回続けて取ると倍率が上がる。40は危ない畳の上にある。'
     ],
     best: (d) => `自己ベスト ${d.bestScore}`,
     defaults: { bestScore: 0, bestWaves: 0, bestCombo: 0, totalRuns: 0, settings: { highContrast: false } },
@@ -65,7 +65,7 @@
         c.className = `cell${on && g.phase === 'warning' ? ' warn' : on && g.phase === 'active' ? ' hot' : ''}${g.over && i === g.pos ? ' fatal' : ''}`;
       });
       $('play').classList.toggle('active', g.phase === 'active');
-      $('gem').setAttribute('d', w.risk ? 'M20 -2L42 20 20 42 -2 20z' : 'M20 3L37 20 20 37 3 20z');
+      $('data').classList.toggle('risk', !!w.risk);
       text('worth', w.risk ? '40' : '20');
       if(w.data !== null) place($('data'), S.colOf(w.data), S.rowOf(w.data));
     }
@@ -77,8 +77,8 @@
     const left = Math.max(0, g.phaseEnd - g.t);
     $('grid').classList.toggle('soon', g.phase === 'warning' && left <= S.CONFIG.warnMs);
     $('fill').style.transform = `scaleX(${g.phase === 'break' ? 0 : left / (g.phaseEnd - g.phaseStart)})`;
-    text('phase', g.phase === 'warning' ? `放電まで ${(left / 1000).toFixed(1)}秒` : g.phase === 'active' ? '放電' : '休止');
-    text('score', String(g.score)); text('hp', '◆'.repeat(g.hp) + '◇'.repeat(S.CONFIG.hp - g.hp));
+    text('phase', g.phase === 'warning' ? `ビリビリまで ${(left / 1000).toFixed(1)}秒` : g.phase === 'active' ? 'ビリビリビリ！！' : 'ほっ…');
+    text('score', String(g.score)); text('hp', '♥'.repeat(g.hp) + '♡'.repeat(S.CONFIG.hp - g.hp));
     $('hp').setAttribute('aria-label', `耐久 ${g.hp}`);
     text('combo', g.combo ? `連続回収 ${g.combo}　×${S.multiplier(g.combo + 1)}` : `${g.wave}波目`);
     $('combo').classList.toggle('on', g.combo > 0);

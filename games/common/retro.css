@@ -1,0 +1,40 @@
+/* ガラケー時代ふうの見た目（全ゲーム共通）。各ゲームの <style> の後に読む。色は :root の --c1 --c2（背景）と --frame（窓枠）で変える */
+@font-face{font-family:NazoDot; src:url(./dot.woff2) format("woff2"); font-display:swap}
+:root{--ink:#1b1020; --c1:#ff9ecb; --c2:#ff7fb8; --frame:#ffe14a; --win1:#2b2f9a; --win2:#14134e}
+html,body{background:var(--c1) conic-gradient(var(--c1) 25%,var(--c2) 0 50%,var(--c1) 0 75%,var(--c2) 0) 0 0/32px 32px}
+body,button,input,select{font-family:NazoDot,"MS PGothic","MS Pゴシック",Osaka,"Hiragino Kaku Gothic ProN",monospace}
+canvas{image-rendering:pixelated}
+.hero,.chara{image-rendering:pixelated; vertical-align:middle}
+.hero{display:block; margin:2px auto 0; max-width:100%; animation:float 1.6s steps(6) infinite alternate}
+@keyframes float{to{transform:translateY(-8px)}}
+@keyframes blink{50%{visibility:hidden}}
+/* 金ピカの題字 */
+.overlay h1,.logo{margin:0; font-weight:400; line-height:1.05; letter-spacing:.02em; filter:drop-shadow(2px 0 var(--ink)) drop-shadow(-2px 0 var(--ink)) drop-shadow(0 2px var(--ink)) drop-shadow(0 -2px var(--ink)) drop-shadow(3px 4px #d8203a)}
+.overlay h1,.overlay h1 span,.logo{color:#ffd21a; background:linear-gradient(#fffbd0 0 25%,#ffd21a 48%,#e87800 52%,#ffe766 90%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+.overlay h1{font-size:clamp(36px,11vw,60px)}
+.billing{margin:6px 0 0 !important; color:#fff; text-shadow:2px 2px var(--ink)}
+.keitai{display:flex; justify-content:space-between; margin:-10px -12px 8px; padding:0 8px; font-size:14px; line-height:22px; color:#fff; background:var(--ink)}
+/* 窓 */
+.overlay{background:rgba(10,4,30,.45)}
+.overlay .panel{padding:16px 18px; color:#fff; background:linear-gradient(var(--win1),var(--win2)); border:3px solid #fff; border-radius:0; box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--frame),6px 8px 0 3px rgba(20,8,30,.55)}
+.overlay h2{font-size:22px; font-weight:400; color:var(--frame); text-shadow:2px 2px var(--ink)}
+.overlay .dim,.stats dt,.overlay dt{color:#d3dcff}
+.overlay b{font-weight:400; color:var(--frame)}
+.big,#big{font-weight:400 !important; font-size:44px !important; color:#fff; text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),3px 4px #d8203a}
+.count,#count{font-weight:400 !important; font-size:112px !important; color:#ffe14a !important; background:none; text-shadow:4px 0 var(--ink),-4px 0 var(--ink),0 4px var(--ink),0 -4px var(--ink),6px 8px #d8203a !important}
+.record,#record{color:#ffe14a !important; font-weight:400 !important; animation:blink 1s steps(1) 4}
+/* 立体ボタン */
+button,.link{font-size:16px; color:var(--ink); background:linear-gradient(#fff 0 8%,#eceefb 10% 48%,#c5cae6 52% 100%); border:3px solid; border-color:#fff #7a80a8 #7a80a8 #fff; border-radius:0; box-shadow:0 0 0 2px var(--ink)}
+button:hover,.link:hover{background:linear-gradient(#fff 0 8%,#fffbe0 10% 48%,#ffe98a 52% 100%); filter:none}
+button:active,button.down{transform:none; border-color:#7a80a8 #fff #fff #7a80a8; background:#c5cae6}
+button:disabled{opacity:1; color:#686c84; background:#c9ccdc; border-color:#dfe1ec #a5a9c0 #a5a9c0 #dfe1ec}
+button.main{font-size:20px; font-weight:400; color:#fff; text-shadow:2px 2px #7a0c10; background:linear-gradient(#ffb0a0 0 8%,#f4483c 10% 48%,#c8141c 52% 100%); border-color:#ffc4b8 #7a0c10 #7a0c10 #ffc4b8}
+button.main:hover{background:linear-gradient(#ffd8c8 0 8%,#ff6a50 10% 48%,#e02a24 52% 100%)}
+button.main:disabled{color:#fff; text-shadow:none; background:#8c8290; border-color:#b8b0bc #5c5462 #5c5462 #b8b0bc}
+button.main:focus::before{content:"▶"; margin-right:6px; animation:blink 1s steps(1) infinite}
+:focus-visible{outline:3px solid #ffe14a; outline-offset:3px}
+.buttons{gap:14px; margin-top:16px}
+.set input[type=range],input[type=checkbox]{accent-color:#e02a24}
+.entry label{color:inherit} .entry input{border:3px solid; border-color:#7a80a8 #fff #fff #7a80a8; border-radius:0}
+@media (max-height:460px){.hero{display:none} .big,#big{font-size:30px !important}}
+@media (prefers-reduced-motion:reduce){.hero,.record,#record,button.main:focus::before{animation:none}}

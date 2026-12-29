@@ -17,7 +17,7 @@ const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || C
   };
   const begin = async (p, seed = 7) => { await p.click('[data-do=setup]'); await p.fill('[name=seed]', String(seed)); await p.click('#setup .main'); await phase(p, 'ROUND_START'); };
   const playTurn = async (p) => { // 出せるいちばん弱い組を画面から出す
-    const pick = await p.evaluate(() => { const g = CAPITAL.G, s = CapitalCore.legalSets(g.players[0].hand, g.card.trick, g.card.revolution); return s[0] || null; });
+    const pick = await p.evaluate(() => { const g = CAPITAL.G, s = CapitalCore.setsFor(g, 0); return s[0] || null; });
     if(!pick) return p.click('[data-do=pass]');
     await p.click(`[data-card="${pick[0]}"]`); await p.click('[data-do=play]');
   };
@@ -29,7 +29,7 @@ const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || C
         const at = await now(p); if(at === 'FINAL') break;
         if(at === 'CARD_PLAY'){
           await mine(p); if(await now(p) !== 'CARD_PLAY') continue;
-          const plan = await p.evaluate(() => { const g = CAPITAL.G, h = g.players[0].hand, s = CapitalCore.legalSets(h, g.card.trick, g.card.revolution)[0]; return s ? h.indexOf(s[0]) : -1; });
+          const plan = await p.evaluate(() => { const g = CAPITAL.G, h = g.players[0].hand, s = CapitalCore.setsFor(g, 0)[0]; return s ? h.indexOf(s[0]) : -1; });
           if(plan < 0){ await p.keyboard.press('p'); turns++; continue; }
           await p.keyboard.press('ArrowRight'); for(let i = 0; i < 13; i++) await p.keyboard.press('ArrowLeft'); for(let i = 0; i < plan; i++) await p.keyboard.press('ArrowRight');
           await p.keyboard.press('Space'); await p.keyboard.press('Enter'); turns++;
@@ -66,6 +66,16 @@ const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || C
       await p.evaluate(() => { const g = CAPITAL.G; g.card.trick = null; g.card.turn = 0; }); await p.click('.card >> nth=0'); await p.click('.card >> nth=12'); ok('別の数字を押すと選び直し', await p.locator('.card[aria-pressed=true]').count() === 1);
       ok('先頭ではパスできない', await p.isDisabled('[data-do=pass]')); await p.click('[data-do=clear]'); ok('選択解除', await p.locator('.card[aria-pressed=true]').count() === 0);
       await p.click('[data-do=menu]'); await p.click('dialog [data-do=settings]'); await p.check('[data-set=large]'); await p.keyboard.press('Escape'); ok('文字拡大', await p.evaluate(() => document.documentElement.classList.contains('large')) && !await p.isVisible('dialog'));
+    },
+    async ローカルルール(){
+      const p = await open({}, { speed: 250 }); await p.click('[data-do=setup]'); const on = await p.$$eval('[name=local]', (l) => l.map((e) => e.checked).join()); ok('8切りとイレブンバックは最初から入っている', on === 'true,true,false,false', on); await shot(p, 'setup');
+      await p.check('[value=lock]'); await p.uncheck('[value=jack]'); await p.fill('[name=seed]', '5'); await p.click('#setup .main'); await phase(p, 'ROUND_START'); ok('選んだルールで始まる', await p.evaluate(() => JSON.stringify(CAPITAL.G.local)) === '{"eight":true,"jack":false,"five":false,"lock":true}');
+      await p.click('[data-do=next]'); await mine(p); // 手札を並べ替えて、効果の出る場面を作る
+      const scene = async (rank, patch, name) => { await p.evaluate(([r, patch]) => { const g = CAPITAL.G, all = g.players.flatMap((x) => x.hand), want = all.concat(g.card.played).filter((x) => CapitalCore.RANKS[CapitalCore.rankOf(x)] === r); g.card.played = []; const deck = [...want, ...[...Array(52).keys()].filter((x) => !want.includes(x))]; g.players.forEach((x, i) => { x.hand = deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b); }); Object.assign(g.card, { turn: 0, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, log: [] }); Object.assign(g.local, patch); document.querySelector('[data-do=clear]').disabled = false; document.querySelector('[data-do=clear]').click(); }, [rank, patch]);
+        const card = await p.evaluate((r) => CAPITAL.G.players[0].hand.find((x) => CapitalCore.RANKS[CapitalCore.rankOf(x)] === r), rank); await p.click(`[data-card="${card}"]`); await p.click('[data-do=play]'); const t = await p.textContent('.felt') + await p.evaluate(() => (document.querySelector('.call') || {}).textContent); await p.waitForTimeout(100); await shot(p, name); return t; };
+      let t = await scene('8', {}, 'cut'); ok('8切りの表示が出て、続けて自分の番', t.includes('8切り！') && t.includes('場が流れた') && await p.evaluate(() => CAPITAL.G.card.turn) === 0);
+      t = await scene('J', { jack: true }, 'jack'); ok('イレブンバックの表示が出る', t.includes('11バック！') && t.includes('11バック中') && t.includes('逆！'));
+      await p.reload(); ok('ルールの選択を覚えている', await (async () => { await p.click('[data-do=setup]'); return p.isChecked('[value=lock]') && !await p.isChecked('[value=jack]'); })());
     },
     async 小さい画面(){
       const p = await open(devices['iPhone 13']); await begin(p, 5); await p.click('[data-do=next]'); await mine(p);

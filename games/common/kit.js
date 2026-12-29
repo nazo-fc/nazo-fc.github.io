@@ -1,7 +1,7 @@
 /* ゲーム共通の枠: 画面遷移、保存、音、設定、ポーズ。遊びの中身は各ゲームが渡す。
 
    const kit = Kit({
-     key, title:[白字, 色字], lead, help:[…], best:(data) => 文字, defaults:{…},
+     key, title:[前, 後], billing:あおり文句, hero:[Retro の絵の名前, 倍率], lead, help:[…], best:(data) => 文字, defaults:{…},
      flags:[[設定名, 表示名]], sounds:{ 名前:(tone, 値) => … }, count:{ start, resume }, endDelay,
      begin(option), tick(dt), draw(state), hide(), ranking: 歴代トップ10でのゲーム名（../ranking.js を app.js の後に読む）
    }) */
@@ -46,7 +46,7 @@ function Kit(o){
   const app = $('#app');
   const notice = '<p class="dim notice" role="status"></p>';
   const screens = {
-    title: el(`<section class="overlay"><div class="panel"><h1>${o.title[0]} <span>${o.title[1]}</span></h1><p>${o.lead}</p><p class="best"></p>
+    title: el(`<section class="overlay"><div class="panel"><div class="keitai" aria-hidden="true"><span>▂▄▆ 圏内</span><span class="clock"></span></div>${Retro.image(...o.hero)}<h1>${o.title[0]} <span>${o.title[1]}</span></h1><p class="billing">${o.billing}</p><p>${o.lead}</p><p class="best"></p>
       <div class="buttons"><button type="button" class="main" data-do="start">スタート</button></div>
       <div class="buttons extra"><button type="button" data-do="help">遊び方</button><button type="button" data-do="ranking">ランキング</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${notice}</div></section>`),
     help: el(`<section class="overlay"><div class="panel"><h2>遊び方</h2><ul class="help">${o.help.map((h) => `<li>${h}</li>`).join('')}</ul><div class="buttons"><button type="button" class="main" data-do="back">戻る</button></div></div></section>`),
@@ -75,6 +75,7 @@ function Kit(o){
     for(const [name, s] of Object.entries(screens)) s.hidden = name !== state;
     settings.hidden = ask.hidden = true;
     if(document.activeElement) document.activeElement.blur();
+    screens.title.querySelector('.clock').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
     if(state === 'title') screens.title.querySelector('.best').textContent = o.best(data);
     focus(screens[state]);
     if(o.change) o.change(state);
@@ -180,20 +181,25 @@ function Kit(o){
   return kit;
 }
 
-/* 決まった比率の画面を、伸ばさずに窓いっぱいへ収める。--u は論理1pxの大きさ */
-function KitStage(stage, width, height){
-  const canvas = stage.querySelector('canvas');
-  const s = { scale: 1, g: canvas.getContext('2d') };
+/* 決まった比率の画面を、伸ばさずに窓いっぱいへ収める。--u は論理1pxの大きさ。
+   絵(g)は粗い画素で描いて引き伸ばし、文字(t)は上に重ねた細かい画用紙に描く */
+function KitStage(stage, width, height, pixel = 1.2){
+  const canvas = stage.querySelector('canvas'), over = document.createElement('canvas'); over.style.pointerEvents = 'none'; canvas.after(over);
+  const s = { scale: 1, g: canvas.getContext('2d'), t: over.getContext('2d') };
+  canvas.width = Math.round(width / pixel); canvas.height = Math.round(height / pixel);
   function fit(){
     const css = getComputedStyle(stage.parentElement), n = (k) => parseFloat(css[k]);
     const u = Math.min((stage.parentElement.clientWidth - n('paddingLeft') - n('paddingRight')) / width, (stage.parentElement.clientHeight - n('paddingTop') - n('paddingBottom')) / height);
     const ratio = Math.min(2, devicePixelRatio || 1);
     stage.style.width = `${width * u}px`; stage.style.height = `${height * u}px`; stage.style.setProperty('--u', `${u}px`);
-    canvas.width = Math.round(width * u * ratio); canvas.height = Math.round(height * u * ratio);
-    s.scale = canvas.width / width;
+    over.width = Math.round(width * u * ratio); over.height = Math.round(height * u * ratio);
+    s.scale = over.width / width;
   }
   addEventListener('resize', fit); fit();
-  s.start = () => { s.g.setTransform(s.scale, 0, 0, s.scale, 0, 0); s.g.globalAlpha = 1; };
+  s.start = () => {
+    s.g.setTransform(1 / pixel, 0, 0, 1 / pixel, 0, 0); s.g.globalAlpha = 1;
+    s.t.setTransform(1, 0, 0, 1, 0, 0); s.t.clearRect(0, 0, over.width, over.height); s.t.setTransform(s.scale, 0, 0, s.scale, 0, 0);
+  };
   return s;
 }
 

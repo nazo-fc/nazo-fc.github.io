@@ -110,15 +110,16 @@
     for(const id of ['hud', 'foot']) $(id).style.visibility = next === 'TITLE' ? 'hidden' : '';
     if(next === 'TITLE') $('titleBest').textContent = store.data.bestScore;
   }
+  $('heroHere').innerHTML = Retro.image('demae', 4); $('picRamen').setAttribute('href', Retro.url('ramen')); $('picKusuri').setAttribute('href', Retro.url('kusuri'));
   const setText = (id, text) => { const e = $(id); if(e.textContent !== text) e.textContent = text; };
   const clock = (t) => `00:${String(Math.min(59, Math.floor(t))).padStart(2, '0')}`;
   function hud(){
     const t = P.timeOf(sim), m = P.multiplier(sim.combo);
-    setText('score', `SCORE ${P.scoreOf(sim)}`);
+    setText('score', `${P.scoreOf(sim)}点`);
     setText('time', `${t >= C.duration ? '01:00' : clock(t)} / 01:00`);
-    setText('shield', '◆'.repeat(sim.shield) + '◇'.repeat(C.shields - sim.shield));
+    setText('shield', '♥'.repeat(sim.shield) + '♡'.repeat(C.shields - sim.shield));
     $('shield').setAttribute('aria-label', `シールド ${sim.shield}`);
-    setText('combo', `Combo ×${m}`);
+    setText('combo', `連続 ×${m}`);
     $('combo').classList.toggle('hot', m > 1);
     $('fill').style.width = `${t / C.duration * 100}%`;
   }
@@ -148,12 +149,12 @@
       store.save();
     }
     if(record) audio.play('record');
-    $('outcome').textContent = done ? '配送完了' : `配送失敗：${sim.cause === 'boundary' ? '境界接触' : '設備衝突'}`;
+    $('outcome').textContent = done ? '配送完了' : `配送失敗：${sim.cause === 'boundary' ? '壁に激突' : '柵に激突'}`;
     $('big').textContent = score;
     $('record').textContent = record ? '新記録！' : `自己ベスト ${store.data.bestScore}`;
     const rate = sim.arrived ? ` (${Math.round(sim.collected / sim.arrived * 100)}%)` : '';
     $('stats').replaceChildren(...[
-      ['生存時間', `${P.timeOf(sim).toFixed(1)}秒`], ['ビーコン', `${sim.collected}/${sim.arrived}${rate}`],
+      ['生存時間', `${P.timeOf(sim).toFixed(1)}秒`], ['ラーメン', `${sim.collected}/${sim.arrived}${rate}`],
       ['最大コンボ', String(sim.maxCombo)], ['残シールド', String(sim.shield)]
     ].flatMap(([k, v]) => {
       const dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -265,70 +266,66 @@
     view.style.width = `${width}px`; view.style.height = `${height}px`;
     for(const id of ['hud', 'foot']) $(id).style.width = `${width}px`;
     $('hud').style.marginBottom = `${-lap}px`; $('foot').style.marginTop = `${-lap}px`;
-    const ratio = Math.min(2, devicePixelRatio || 1);
-    view.width = Math.round(width * ratio); view.height = Math.round(height * ratio);
+    view.width = C.width / 1.6; view.height = Math.round(C.height / 1.6); // 粗い画素で描いて引き伸ばす
   }
   addEventListener('resize', layout);
 
-  const city = [[0.08, '#0c1a36', 150, 60], [0.2, '#10234a', 105, 46], [0.42, '#0a1732', 62, 70]].map(([rate, color, tall, wide]) => {
+  const city = [[0.08, '#3a2468', 230, 80], [0.2, '#52307c', 160, 66], [0.42, '#2a1850', 105, 96]].map(([rate, color, tall, wide]) => {
     const blocks = [];
     let x = 0;
     while(x < 1400){
       const w = wide * (0.6 + Math.random()), h = tall * (0.5 + Math.random() * 1.1);
       const lamps = [];
       for(let i = 0; i < 4; i++) lamps.push([6 + Math.random() * (w - 14), 10 + Math.random() * (h - 14)]);
-      blocks.push({ x, w, h, lamps }); x += w + Math.random() * 18;
+      blocks.push({ x, w, h, lamps, neon: rate > 0.3 && ['#ff4a8a', '#5ff0ff', '#ffe14a', '#6fff6a'][blocks.length % 4] }); x += w + Math.random() * 18;
     }
     return { rate, color, blocks, span: x };
   });
   function drawCity(offset){
-    g.fillStyle = '#081226'; g.fillRect(0, 0, C.width, C.height);
+    ['#1a1048', '#2a1458', '#441a68', '#66206a', '#8a2a64'].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 108, C.width, 108); });
+    g.fillStyle = '#ffe9a0'; g.beginPath(); g.arc(760, 130, 34, 0, 7); g.fill();
     for(const layer of city){
       const shift = offset * layer.rate % layer.span;
       for(const b of layer.blocks) for(const x of [b.x - shift, b.x - shift + layer.span]){
         if(x > C.width || x + b.w < 0) continue;
         g.fillStyle = layer.color; g.fillRect(x, C.bottom - b.h, b.w + 1, b.h);
-        g.fillStyle = '#1f3a66';
-        for(const [lx, ly] of b.lamps) g.fillRect(x + lx, C.bottom - b.h + ly, 4, 3);
+        g.fillStyle = '#ffcf5a';
+        for(const [lx, ly] of b.lamps) g.fillRect(x + lx, C.bottom - b.h + ly, 8, 8);
+        if(b.neon){ g.strokeStyle = b.neon; g.lineWidth = 3; g.strokeRect(x + 12, C.bottom - b.h - 20, b.w - 24, 18); g.fillStyle = b.neon; for(let i = 20; i < b.w - 26; i += 14) g.fillRect(x + i, C.bottom - b.h - 14, 8, 6); }
       }
     }
   }
   function drawRails(){
-    g.fillStyle = '#040916'; g.fillRect(0, 0, C.width, C.top); g.fillRect(0, C.bottom, C.width, C.height - C.bottom);
-    g.fillStyle = '#5fe3ff'; g.fillRect(0, C.top - 3, C.width, 3); g.fillRect(0, C.bottom, C.width, 3);
+    const shift = (state === 'TITLE' ? drift : P.distance(P.timeOf(sim))) % 48;
+    for(const [y, h, edge] of [[0, C.top, C.top - 6], [C.bottom, C.height - C.bottom, C.bottom]]){ // 商店街のアーケードと歩道
+      g.fillStyle = '#5a2a1c'; g.fillRect(0, y, C.width, h); g.fillStyle = '#c84a2a'; for(let x = -shift; x < C.width; x += 48) g.fillRect(x, y, 24, h); g.fillStyle = '#fff'; g.fillRect(0, edge, C.width, 6);
+    }
   }
   function arrow(x, y, size, direction){
     g.beginPath(); g.moveTo(x - size, y); g.lineTo(x + size, y); g.lineTo(x, y + size * 1.2 * direction); g.fill();
   }
   function drawObstacle(o, x, y){
-    g.fillStyle = '#3a5788'; g.fillRect(x, y, o.w, o.h);
+    g.fillStyle = '#ffd52e'; g.fillRect(x, y, o.w, o.h);
     g.save(); g.beginPath(); g.rect(x, y, o.w, o.h); g.clip();
-    g.strokeStyle = '#2b4470'; g.lineWidth = 9;
+    g.strokeStyle = '#2a2026'; g.lineWidth = 10;
     for(let i = -o.h; i < o.w; i += 28){ g.beginPath(); g.moveTo(x + i, y + o.h); g.lineTo(x + i + o.h, y); g.stroke(); }
     g.restore();
-    g.strokeStyle = '#dcebff'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, o.w - 3, o.h - 3);
+    g.strokeStyle = '#1b1020'; g.lineWidth = 6; g.strokeRect(x + 3, y + 3, o.w - 6, o.h - 6); g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, o.w - 2, o.h - 2);
     if(o.kind === 'moving' || o.kind === 'branch'){
       const cx = x + o.w / 2, cy = y + o.h / 2, size = o.kind === 'moving' ? 9 : 11;
-      g.fillStyle = '#dcebff'; arrow(cx, cy - 6, size, -1); arrow(cx, cy + 6, size, 1);
+      g.fillStyle = '#e02a3a'; g.fillRect(cx - 14, cy - 24, 28, 48); g.fillStyle = '#fff'; arrow(cx, cy - 6, size, -1); arrow(cx, cy + 6, size, 1);
     }
   }
-  function diamond(x, y, r){ g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); }
   function drawBeacon(b, x){
-    g.globalAlpha = 0.22; g.fillStyle = b.repair ? '#fff' : '#ffc247'; diamond(x, b.y, 20); g.fill(); g.globalAlpha = 1;
-    diamond(x, b.y, 12);
-    if(b.repair){
-      g.fillStyle = '#0c1833'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke();
-      g.fillStyle = '#fff'; g.fillRect(x - 6, b.y - 1.5, 12, 3); g.fillRect(x - 1.5, b.y - 6, 3, 12);
-    }else{ g.fillStyle = '#ffc247'; g.fill(); }
+    g.globalAlpha = 0.35; g.fillStyle = b.repair ? '#fff' : '#ffe14a'; g.beginPath(); g.arc(x, b.y, 24, 0, 7); g.fill(); g.globalAlpha = 1;
+    Retro.put(g, b.repair ? 'kusuri' : 'ramen', x, b.y, 1.6);
   }
   function drawDrone(x, y, sign){
     const safe = sim.n < sim.safeUntil && state !== 'TITLE';
     if(safe && !settings.reduced) g.globalAlpha = Math.floor(sim.n / 15) % 2 ? 0.45 : 1;
-    if(safe){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 18, 0, 7); g.stroke(); }
-    g.fillStyle = '#e9fbff';
-    g.beginPath(); g.moveTo(x + 14, y); g.lineTo(x - 7, y - 9); g.lineTo(x - 12, y); g.lineTo(x - 7, y + 9); g.closePath(); g.fill();
-    g.fillStyle = '#5fe3ff'; g.beginPath(); g.arc(x - 1, y, 4.5, 0, 7); g.fill();
-    arrow(x, y + 19 * sign, 7, sign); // 今の重力の向き
+    if(safe){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 27, 0, 7); g.stroke(); }
+    Retro.put(g, 'demae', x, y, 1.6, 0, sign); // 重力の向きに合わせて逆さになる
+    g.fillStyle = '#5fe3ff'; arrow(x, y + 26 * sign, 7, sign);
     g.globalAlpha = 1;
   }
 
@@ -351,9 +348,7 @@
     g.globalAlpha = 1;
     if(ring > 0){ g.strokeStyle = '#5fe3ff'; g.lineWidth = 3; g.globalAlpha = ring * 4; g.beginPath(); g.arc(C.droneX, y, 14 + (0.25 - ring) * 90, 0, 7); g.stroke(); g.globalAlpha = 1; }
     if(!title) drawDrone(C.droneX, y, sim.g);
-    else if(innerWidth > innerHeight) drawDrone(110, y, 1); // 縦画面では文字と重なるので出さない
-    g.font = '700 26px system-ui,sans-serif'; g.textAlign = 'center';
-    for(const p of popups){ g.globalAlpha = Math.min(1, p.life * 3); g.fillStyle = '#ffc247'; g.fillText(p.text, 90, p.y - (0.7 - p.life) * 40); }
+        for(const p of popups){ g.globalAlpha = Math.min(1, p.life * 3); Retro.text(g, p.text, 90, p.y - (0.7 - p.life) * 40, 32, '#ffe14a', 'center'); }
     g.globalAlpha = 1;
     if(hurt > 0){ g.strokeStyle = '#fff'; g.lineWidth = 10; g.globalAlpha = hurt * 1.5; g.strokeRect(5, C.top + 5, C.width - 10, C.bottom - C.top - 10); g.globalAlpha = 1; }
     if(state === 'ENDING'){
