@@ -44,6 +44,12 @@ figure{margin:0; text-align:center}
 figure+figure{margin-top:16px}
 .photos figure{margin:0}
 figure img{display:block; max-width:100%; height:auto; margin:0 auto 4px; border:3px outset #ccc}
+.arcade{padding:14px 8px; text-align:center; color:#00ffff; background:#000; border:6px dotted #ffcc00}
+.arcade p{margin:0}
+.arcadeSign{font:bold 26px/1.4 "Courier New",monospace; color:#ff33cc; text-shadow:0 0 8px #ff33cc}
+.games{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin:0; padding:0; list-style:none}
+.games li{padding:24px 6px; text-align:center; background:#ffffee; border:3px outset #ccc}
+.games .soon{color:#888; background:#eee}
 .notice{padding:8px; border:1px solid #ff0000; background:#ffeeee}
 form{display:grid; gap:4px; margin:14px 0; padding:10px; border:2px groove #ccc; background:#eeffee}
 input,textarea{width:100%; padding:4px; font-family:inherit; font-size:16px; border:2px inset #ccc; border-radius:0}
