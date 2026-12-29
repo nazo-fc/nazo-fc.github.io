@@ -39,30 +39,7 @@ function Kit(o){
   }
 
   /* ---------- 音と振動 ---------- */
-  let ctx, master, voices = 0;
-  const last = {};
-  function unlock(){
-    if(!ctx){
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if(!Context) return;
-      ctx = new Context(); master = ctx.createGain();
-      master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
-    }
-    ctx.resume(); master.gain.value = data.settings.volume * 0.5;
-  }
-  function tone(from, to, length, type = 'square', level = 0.25, delay = 0){
-    if(!ctx || voices >= 8) return;
-    const osc = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + delay;
-    osc.type = type; osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + length);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    osc.connect(g).connect(master); voices++; osc.onended = () => { voices--; };
-    osc.start(t); osc.stop(t + length + 0.02);
-  }
-  function sound(name, value){
-    const now = performance.now(), play = o.sounds && o.sounds[name];
-    if(!play || !data.settings.volume || now - (last[name] || -99) < 50) return; // 同じ音の重なりすぎを防ぐ
-    last[name] = now; play(tone, value);
-  }
+  const { unlock, sound } = KitAudio(() => data.settings.volume, o.sounds);
   const buzz = (ms) => { if(data.settings.vibration && navigator.vibrate) navigator.vibrate(ms); };
 
   /* ---------- 画面 ---------- */
@@ -213,4 +190,33 @@ function KitStage(stage, width, height){
   addEventListener('resize', fit); fit();
   s.start = () => { s.g.setTransform(s.scale, 0, 0, s.scale, 0, 0); s.g.globalAlpha = 1; };
   return s;
+}
+
+/* 合成音だけの小さな音源。sounds は { 名前: (tone, 値) => tone(始まりHz, 終わりHz, 秒, 波形, 大きさ, 遅れ) } */
+function KitAudio(volume, sounds = {}){
+  let ctx, master, voices = 0;
+  const last = {};
+  function unlock(){
+    if(!ctx){
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if(!Context) return;
+      ctx = new Context(); master = ctx.createGain();
+      master.connect(ctx.createDynamicsCompressor()).connect(ctx.destination);
+    }
+    ctx.resume(); master.gain.value = volume() * 0.5;
+  }
+  function tone(from, to, length, type = 'square', level = 0.25, delay = 0){
+    if(!ctx || voices >= 8) return;
+    const osc = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + delay;
+    osc.type = type; osc.frequency.setValueAtTime(from, t); osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(g).connect(master); voices++; osc.onended = () => { voices--; };
+    osc.start(t); osc.stop(t + length + 0.02);
+  }
+  function sound(name, value){
+    const now = performance.now();
+    if(!sounds[name] || !volume() || now - (last[name] || -99) < 50) return; // 同じ音の重なりすぎを防ぐ
+    last[name] = now; sounds[name](tone, value);
+  }
+  return { unlock, sound };
 }

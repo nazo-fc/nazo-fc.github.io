@@ -1,0 +1,84 @@
+// node --test tests/core.test.js
+const test = require('node:test'), assert = require('node:assert/strict');
+const K = require('../core.js'), R = K.RULES;
+const id = (rank, suit = 0) => K.RANKS.indexOf(rank) * 4 + suit;
+const set = (rank, n) => Array.from({ length: n }, (_, i) => id(rank, i));
+const copy = (x) => JSON.parse(JSON.stringify(x));
+function table(hands, extra = {}){ // 手札を決めた対戦
+  const G = K.newGame(1, 'normal', undefined, false); K.proceed(G);
+  hands.forEach((h, i) => { G.players[i].hand = h; });
+  Object.assign(G.card, { turn: 0, trick: null, last: null, passed: [], finished: [], revolution: false, played: [], log: [] }, extra); return G;
+}
+function market(orders, change = () => {}){
+  const G = K.newGame(1, 'normal', undefined, false);
+  Object.assign(G, { phase: 'MARKET_SELECT', round: 3, forecast: 'flat', offers: ['public', 'food', 'transit', 'tour'], orders: Array(4).fill('waiting') }); change(G);
+  const why = orders.map((o, i) => K.submit(G, i, o)); return { G, why };
+}
+const auto = (G, stop = () => false) => { while(G.phase !== 'FINAL' && !stop(G)) if(!K.cpuTurn(G)) K.proceed(G) || K.submit(G, G.orders.indexOf('waiting'), null); return G; };
+
+test('C01 配布', () => { for(let s = 0; s < 200; s++){ const G = K.newGame(s); K.proceed(G); const all = G.players.flatMap((p) => p.hand); assert.equal(new Set(all).size, 52); assert.ok(G.players.every((p) => p.hand.length === 13)); assert.ok(G.players[G.card.turn].hand.includes(id('3', 1))); } });
+test('C02 C03 組の合法・拒否', () => {
+  const trick = set('9', 2); assert.equal(K.refuse(set('10', 2), trick, false, set('10', 2)), null);
+  const G = table([[...set('K', 1), ...set('10', 2)], set('4', 4), set('5', 4), set('6', 4)], { trick, last: 1 }), before = copy(G);
+  assert.match(K.play(G, 0, set('K', 1)), /2枚/); assert.deepEqual(copy(G), before);
+  assert.match(K.refuse(set('9', 4), trick, false, [id('9', 2), id('9', 3)]), /強い/); assert.match(K.refuse([id('9'), id('10')], null, false, [id('9'), id('10')]), /同じ/); assert.match(K.refuse([1], null, false, [2]), /手札/);
+});
+test('C04 C05 革命は場が流れても続き、もう一度で戻る', () => {
+  const G = table([[...set('5', 4), ...set('4', 2)], [...set('6', 4), ...set('3', 1)], set('7', 3), set('8', 3)]);
+  K.play(G, 0, set('5', 4)); assert.equal(G.card.revolution, true); for(const i of [1, 2, 3]) assert.equal(K.pass(G, i), null);
+  assert.equal(G.card.trick, null); assert.equal(G.card.revolution, true); assert.equal(G.card.turn, 0);
+  assert.equal(K.refuse(set('4', 1), set('5', 1), true, set('4', 1)), null); assert.ok(K.refuse(set('6', 1), set('5', 1), true, set('6', 1)));
+  K.play(G, 0, set('4', 1)); K.play(G, 1, set('3', 1)); [2, 3, 0].forEach((i) => K.pass(G, i)); K.play(G, 1, set('6', 4)); assert.equal(G.card.revolution, false);
+});
+test('C06 先頭のパスは拒否', () => { const G = table([[1], [2], [3], [4]]); assert.match(K.pass(G, 0), /空/); });
+test('C07 C09 上がった人の場が流れたら次の人が先手。パスは消える', () => {
+  const G = table([set('2', 1), set('4', 2), set('5', 2), set('6', 2)]); K.play(G, 0, set('2', 1)); K.pass(G, 1); K.pass(G, 2); K.pass(G, 3);
+  assert.equal(G.card.turn, 1); assert.deepEqual(G.card.passed, []); assert.equal(G.card.trick, null);
+});
+test('パスした人は場が流れるまで戻れない', () => { const G = table([set('4', 2), set('5', 2), set('6', 2), set('7', 2)]); K.play(G, 0, [id('4')]); K.pass(G, 1); K.play(G, 2, [id('6')]); K.play(G, 3, [id('7')]); assert.equal(G.card.turn, 0); K.pass(G, 0); assert.equal(G.card.turn, 2); });
+test('C08 3人上がれば終わり、報酬は1回ずつ', () => {
+  const G = table([set('9', 1), set('10', 1), set('J', 1), set('Q', 2)]); K.play(G, 0, set('9', 1)); K.play(G, 1, set('10', 1)); K.play(G, 2, set('J', 1));
+  assert.deepEqual(G.players.map((p) => p.rank), [1, 2, 3, 4]); assert.deepEqual(G.players.map((p) => p.cash), [2500, 2250, 2000, 1850]); assert.ok(K.play(G, 3, set('Q', 2)));
+});
+test('2期目からは直前の4位が先手', () => { const G = auto(K.newGame(4, 'normal', undefined, false), (g) => g.round === 2 && g.phase === 'CARD_PLAY'); assert.equal(G.players[G.card.turn].rank, 4); });
+test('E01 E02 E06 E12 入札の拒否と、状態が変わらないこと', () => {
+  const { G } = market([], (g) => { g.players[0].cash = 599; g.players[1].contracts = Array(3).fill({ def: 'public', left: 1 }); }), before = copy(G);
+  assert.match(K.submit(G, 0, { def: 'public', bid: 600 }), /現金/); assert.match(K.submit(G, 1, { def: 'public', bid: 600 }), /3件/); assert.match(K.submit(G, 2, { def: 'transit', bid: 1450 }), /上限/); assert.match(K.submit(G, 2, { def: 'transit', bid: 1225 }), /単位/); assert.match(K.submit(G, 2, { def: 'tech', bid: 1200 }), /出ていません/);
+  assert.deepEqual(copy(G), before); assert.equal(K.submit(G, 2, null), null); assert.ok(K.submit(G, 2, null));
+  assert.deepEqual(['public', 'food', 'transit', 'tech', 'tour', 'renew'].map(K.maxBid), [700, 1050, 1400, 1400, 950, 1800]);
+});
+test('E03 E05 同額なら総資産の少ない方。負けても減らない', () => {
+  const { G } = market([{ def: 'food', bid: 950 }, { def: 'food', bid: 950 }, { def: 'food', bid: 900 }, null], (g) => { g.players[0].cash = 1600; });
+  assert.equal(G.result[1].winner, 1); assert.deepEqual(G.players.map((p) => p.cash), [1600, 550, 1500, 1500]); assert.deepEqual(G.rivals.food, { count: 3, top: 50, winner: 1 });
+});
+test('E04 同額・同資産は種つき抽選で、再現でき、片寄らない', () => {
+  const wins = [0, 0]; for(let s = 0; s < 400; s++){ const go = () => market([{ def: 'food', bid: 900 }, { def: 'food', bid: 900 }, null, null], (g) => { g.random.tie = s; }).G.result[1].winner; const w = go(); assert.equal(w, go()); wins[w]++; }
+  assert.ok(Math.abs(wins[0] - 200) < 50, wins.join());
+});
+test('E07 食料供給・不況・残1期', () => {
+  const G = K.newGame(1, 'normal', undefined, false); G.players[0].contracts = [{ id: 1, def: 'food', round: 1, paid: 900, left: 1, earned: 130 }];
+  G.forecast = 'bear'; let s = 0; while(true){ const g = copy(G); g.random.economy = s++; K.enterRound(g); if(g.economy !== 'slump') continue; assert.equal(g.players[0].cash, 1500 + 117 + 900); assert.equal(g.players[0].contracts.length, 0); break; }
+});
+test('仕様4.6の計算例', () => {
+  assert.deepEqual([K.yieldOf('food', 'slump'), K.yieldOf('food', 'boom'), K.yieldOf('tech', 'slump')], [117, 143, 39]); assert.equal(39 * 2 + 1100 - 1400, K.outlook('tech', 'bear', 1400).worst);
+  assert.ok(Math.abs(K.expected('tour', R.forecasts.flat.odds) - (289 * 0.25 + 170 * 0.5 + 42 * 0.25)) < 1e-9);
+});
+test('E08 E10 満期が収まる契約だけ出品。11期は市場なし、12期のあとは決算', () => {
+  for(let s = 0; s < 150; s++){ const seen = new Set(); const G = auto(K.newGame(s, 'normal', undefined, false), (g) => { if(g.phase === 'MARKET_SELECT' || g.phase === 'MARKET_RESULT'){ seen.add(g.round); for(const d of g.offers) assert.ok(R.contracts[d].term <= 12 - g.round); assert.equal(new Set(g.offers).size, 4); } return false; });
+    assert.ok(!seen.has(11) && !seen.has(12) && seen.has(10)); assert.ok(G.players.every((p) => !p.contracts.length && p.history.length === 12 && p.ranks.length === 12)); }
+});
+test('E11 同順位', () => { const G = K.newGame(1); G.players.forEach((p, i) => { p.cash = [5000, 5000, 5000, 4000][i]; p.firsts = [2, 3, 2, 9][i]; }); assert.deepEqual(K.standings(G).map((e) => [e.who, e.place]), [[1, 1], [0, 2], [2, 2], [3, 4]]); });
+test('E09 S01 どの時点で保存して戻しても、その後がまったく同じ', () => {
+  for(let s = 0; s < 12; s++){ const straight = auto(K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false)); let G = K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false); while(G.phase !== 'FINAL'){ G = copy(G); if(!K.cpuTurn(G)) K.proceed(G); } assert.deepEqual(copy(G), copy(straight)); }
+});
+test('A01 CPUに渡す情報に、見えないものが入っていない', () => {
+  const G = K.newGame(7); K.proceed(G); assert.deepEqual(Object.keys(K.cardView(G, 1)).sort(), ['counts', 'difficulty', 'hand', 'others', 'played', 'revolution', 'trick']);
+  const other = copy(G); other.players[0].hand = [...G.players[2].hand]; other.players[2].hand = [...G.players[0].hand]; other.random.deck = 5; assert.deepEqual(K.cardView(other, 1), K.cardView(G, 1));
+  const m = K.newGame(7); m.phase = 'CARD_RESULT'; K.proceed(m); assert.equal(m.orders[0], 'waiting'); const fixed = copy(m.orders.slice(1)); assert.deepEqual(Object.keys(K.marketView(m, 1)).sort(), ['cash', 'forecast', 'held', 'offers', 'rivals', 'style']);
+  K.submit(m, 0, { def: m.offers[0], bid: R.contracts[m.offers[0]].price }); assert.deepEqual(copy(m.orders.slice(1)), fixed);
+});
+test('いつ調べても壊れない（150シーズン、毎手検査）と、壊れた状態を見抜く', () => {
+  for(let s = 0; s < 150; s++) auto(K.newGame(s + 900, s % 2 ? 'easy' : 'normal', undefined, false), (g) => { const why = K.check(g); assert.equal(why, null); return false; });
+  const G = K.newGame(1); K.proceed(G); for(const hurt of [(g) => { g.players[0].cash = -1; }, (g) => { g.players[0].cash += 5; }, (g) => { g.players[1].hand[0] = g.players[2].hand[0]; }, (g) => { delete g.players[3].totals; }, (g) => { g.phase = 'X'; }, (g) => { g.random.cpu = null; }]){ const g = copy(G); hurt(g); assert.ok(K.check(g)); }
+  assert.ok(K.check(null)); assert.ok(K.check([]));
+});

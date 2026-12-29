@@ -12,6 +12,7 @@ NAZO.FC
 - game.html          ゲーセン（ゲームの入口。各ゲームは games/ に1つずつ置く）
 - games/pulsecourier/  PULSE COURIER（中の README.md に仕様との対応とテスト結果）
 - games/signalshift/ orbitrelay/ skyparcel/  同上
+- games/cardcapital/   同上（CARD & CAPITAL）
 - games/common/      上の3本が使う共通の枠（画面遷移・保存・音）と画面テスト
 - games/ranking.js   歴代トップ10（どのゲームでも使える）
 - keyword.html       キーワードエリア（中身は暗号化して assets/secret.js に入れる）
