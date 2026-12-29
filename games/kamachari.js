@@ -7,7 +7,7 @@ const KamaRun = (() => {
   const JUMP2 = 4.1;
   const COYOTE = 5;  // 崖から出た直後でも普通のジャンプにする猶予
   const BUFFER = 6;  // 着地直前に押したジャンプを覚えておく時間
-  const speedAt = (x) => 2 + Math.min(3, x / 4000);
+  const speedAt = (x) => Math.min(10, 2.4 * Math.exp(x / 6500)); // 進むほど加速が強くなる
 
   // コース。x が進むほど先を作り足す。
   function createCourse(rand = Math.random){
@@ -29,7 +29,7 @@ const KamaRun = (() => {
 
     function addFeature(){
       const v = speedAt(x);
-      const hard = Math.min(1, x / 22000);
+      const hard = Math.min(1, x / 7000);
       const kinds = ['gap', 'gap', 'obstacle', 'obstacle', 'up', 'down', 'ramp'];
       if(hard > 0.15) kinds.push('island', 'double');
       const kind = kinds[Math.floor(rand() * kinds.length)];
@@ -125,7 +125,7 @@ else (() => {
   const $ = (id) => document.getElementById(id);
   const canvas = $('screen');
   const g = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, BIKE_X = 62;
+  const W = canvas.width, H = canvas.height, BIKE_X = 40;
   const BEST = 'nazoKamachariBest';
   const load = () => { try{ return Number(localStorage.getItem(BEST)) || 0; }catch{ return 0; } };
   const save = (n) => { try{ localStorage.setItem(BEST, n); }catch{ /* 保存できない設定でも遊べる */ } };
