@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>PULSE COURIER | NAZO.FC ゲーセン</title>
   <meta name="description" content="重力を反転させて夜の輸送回廊を60秒駆け抜ける、1ボタンのゲーム" />
+  <link rel="stylesheet" href="../common/ranking.css" />
   <style>
-    :root{--navy:#060d1f; --panel:#0c1833; --line:#2c4a7a; --cyan:#5fe3ff; --amber:#ffc247; --text:#e6f1ff; --dim:#9db4d6}
+    :root{--navy:#060d1f; --panel:#0c1833; --line:#2c4a7a; --cyan:#5fe3ff; --amber:#ffc247; --text:#e6f1ff; --dim:#9db4d6; --mark:#ffc247}
     *{box-sizing:border-box}
     [hidden]{display:none !important}
     html,body{height:100%; margin:0; overflow:hidden; overscroll-behavior:none; background:var(--navy); color:var(--text)}
@@ -42,6 +43,7 @@
     p{margin:8px 0}
     .dim{color:var(--dim); font-size:14px}
     .buttons{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px}
+    .high{margin-top:max(0px,4vh)} /* 後から順位表が付いても、上のボタンが動かないように */
     #big{font-size:34px; font-weight:800; line-height:1.2}
     #record{color:var(--amber); font-weight:700}
     dl{display:grid; grid-template-columns:1fr 1fr; gap:2px 16px; margin:10px auto; max-width:340px}
@@ -74,7 +76,7 @@
       <p>重力を反転して、夜の輸送回廊を60秒駆け抜けろ</p>
       <p>自己ベスト <b id="titleBest">0</b></p>
       <div class="buttons"><button type="button" class="main" id="start">スタート</button></div>
-      <div class="buttons"><button type="button" id="openGuide">操作ガイド</button><button type="button" id="openSettings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>
+      <div class="buttons"><button type="button" id="openGuide">操作ガイド</button><button type="button" id="openRanking">ランキング</button><button type="button" id="openSettings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>
       <p class="dim" id="rotate">横画面にすると見やすくなります</p>
       <p class="dim" id="notice" role="status"></p>
     </div></section>
@@ -90,6 +92,12 @@
       <div class="buttons"><button type="button" class="main" id="guideOk">わかった</button></div>
     </div></section>
 
+    <section class="overlay" id="ranking" hidden><div class="panel solid">
+      <h2>歴代トップ10</h2>
+      <div data-ranking="pulsecourier" data-lazy>読み込み中…</div>
+      <div class="buttons"><button type="button" class="main" id="closeRanking">戻る</button></div>
+    </div></section>
+
     <section class="overlay" id="count" hidden aria-live="assertive"></section>
 
     <section class="overlay" id="paused" hidden><div class="panel solid">
@@ -98,12 +106,14 @@
       <div class="buttons"><button type="button" id="pauseSettings">設定</button><button type="button" id="quit">タイトルへ</button></div>
     </div></section>
 
-    <section class="overlay" id="result" hidden><div class="panel solid">
+    <section class="overlay" id="result" hidden><div class="panel solid high">
       <h2 id="outcome"></h2>
       <div id="big"></div>
       <p id="record"></p>
       <dl id="stats"></dl>
       <div class="buttons"><button type="button" class="main" id="retry">リトライ</button><button type="button" id="toTitle">タイトルへ</button></div>
+      <div data-entry></div>
+      <div data-ranking="pulsecourier" data-lazy id="resultRanking"></div>
     </div></section>
 
     <section class="overlay" id="settings" hidden><div class="panel solid">
@@ -118,5 +128,7 @@
   <script src="./core.js"></script>
   <script src="./course.js"></script>
   <script src="./app.js"></script>
+  <script src="../../assets/config.js"></script>
+  <script src="../ranking.js"></script>
 </body>
 </html>

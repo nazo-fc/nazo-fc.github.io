@@ -13,7 +13,7 @@
   const place = (e, x, y) => { e.style.transform = `translate(calc(var(--cell) * ${x}), calc(var(--cell) * ${y}))`; };
 
   const kit = Kit({
-    key: 'signalShift', title: ['SIGNAL', 'SHIFT'], lead: '次に光る床を読んで、1マス先へ逃げろ',
+    ranking: 'signalshift', key: 'signalShift', title: ['SIGNAL', 'SHIFT'], lead: '次に光る床を読んで、1マス先へ逃げろ',
     help: [
       '方向ボタンか矢印キー（WASDも可）で、上下左右に1マス動く。',
       '<b>！と斜線の床</b>は、ゲージが尽きた瞬間に放電する。その瞬間に乗っていると耐久が1減り、3回で終わり。',
@@ -49,7 +49,7 @@
     d.bestWaves = Math.max(d.bestWaves, game.waves); d.bestCombo = Math.max(d.bestCombo, game.bestCombo);
     cells[game.pos].classList.add('fatal');
     kit.finish({
-      headline: `放電に${by}回当たった`, score: game.score, record, note: record ? '新記録！' : `自己ベスト ${d.bestScore}`,
+      ranked: fixed === null, headline: `放電に${by}回当たった`, score: game.score, record, note: record ? '新記録！' : `自己ベスト ${d.bestScore}`,
       stats: [['しのいだ波', game.waves], ['最高連続回収', game.bestCombo], ['生存時間', `${(game.t / 1000).toFixed(1)}秒`]]
     });
   }

@@ -1,0 +1,11 @@
+/* 歴代トップ10（../ranking.js）の見た目。--mark は目立たせる色、--line は罫線 */
+.entryMessage{min-height:1.6em; margin:10px 0 0; text-align:center; color:var(--mark); font-weight:700}
+.entry{display:flex; gap:8px; align-items:center; margin:6px auto 0; max-width:420px}
+.entry label{flex:none; display:block; min-height:0}
+.entry input{flex:1; min-width:0; height:44px; padding:0 10px; font:inherit; font-size:16px; color:#111; background:#fff; border:1px solid var(--line); border-radius:4px; user-select:text; -webkit-user-select:text; touch-action:manipulation}
+[data-ranking]{margin-top:10px; text-align:center}
+.ranking{width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums}
+.ranking td{padding:4px; border-bottom:1px solid var(--line); text-align:left; white-space:normal; overflow-wrap:anywhere}
+.ranking td:nth-child(3){text-align:right; color:var(--mark); font-weight:700; white-space:nowrap}
+.ranking td:nth-child(1),.ranking td:nth-child(4){white-space:nowrap}
+.ranking td:nth-child(4){text-align:right}

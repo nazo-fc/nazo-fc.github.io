@@ -49,6 +49,7 @@ figure img{display:block; max-width:100%; height:auto; margin:0 auto 4px; border
 .arcadeSign{font:bold 26px/1.4 "Courier New",monospace; color:#ff33cc; text-shadow:0 0 8px #ff33cc}
 .games{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin:0; padding:0; list-style:none}
 .games li{padding:24px 6px; text-align:center; background:#ffffee; border:3px outset #ccc}
+.top10{margin:6px 0} .top10 summary{padding:8px 0; font-weight:bold; cursor:pointer}
 .ranking{width:100%; border-collapse:collapse}
 .ranking td{padding:4px 6px; border-bottom:1px dotted #9999cc}
 .ranking td:nth-child(3){text-align:right; color:#ff0000; font-weight:bold; white-space:nowrap}

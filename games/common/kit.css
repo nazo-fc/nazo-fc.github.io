@@ -17,6 +17,7 @@ button:disabled{opacity:.45; cursor:default; filter:none; transform:none}
 button.main{min-height:52px; padding:0 34px; font-size:19px; font-weight:700; color:var(--on); background:var(--accent); border-color:var(--accent)}
 .overlay{position:absolute; inset:0; z-index:5; display:flex; padding:12px; overflow:auto; touch-action:pan-y; background:rgba(2,6,16,.62)}
 .overlay .panel{margin:auto; width:min(100%,460px); padding:18px 20px; text-align:center; background:var(--panel); border:1px solid var(--line); border-radius:6px}
+.overlay .high{margin-top:max(0px,4vh)} /* 後から順位表が付いても、上のボタンが動かないように */
 .overlay h1{margin:0; font-size:clamp(28px,8vw,44px); line-height:1.15; letter-spacing:.08em; font-weight:800}
 .overlay h1 span{color:var(--accent)}
 .overlay h2{margin:0 0 6px; font-size:22px}

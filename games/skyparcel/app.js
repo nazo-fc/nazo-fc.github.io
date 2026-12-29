@@ -7,7 +7,7 @@
   let sim = K.createSim(1), owed = 0, inputs = [], speed = 1, clock = 0, pops = [], rings = [], full = 0;
 
   const kit = Kit({
-    key: 'skyParcel', title: ['SKY', 'PARCEL'], lead: '溜めて、離して、風の門へ荷物を届けろ',
+    ranking: 'skyparcel', key: 'skyParcel', title: ['SKY', 'PARCEL'], lead: '溜めて、離して、風の門へ荷物を届けろ',
     help: [
       '画面かSpaceを<b>押して溜め、離すと上昇</b>。溜めるほど高く上がる。',
       '溜めている間も落ちていく。短く押すだけの方がいい場面もある。',
@@ -50,7 +50,7 @@
     if(record) d.best = run;
     d.stats.runs++; d.stats.bestCombo = Math.max(d.stats.bestCombo, sim.bestCombo);
     kit.finish({
-      headline: sim.causes.join('・'), score: sim.score, record: record && sim.score > 0, note: record && sim.score ? '新記録！' : `自己ベスト ${d.best.score}`,
+      ranked: fixed === null, headline: sim.causes.join('・'), score: sim.score, record: record && sim.score > 0, note: record && sim.score ? '新記録！' : `自己ベスト ${d.best.score}`,
       stats: [['距離', `${Math.floor(sim.x / C.meters)}m`], ['配送', sim.delivered], ['パーフェクト', sim.perfects], ['最高コンボ', sim.bestCombo], ['精度', sim.passed ? `${Math.round(sim.delivered / sim.passed * 100)}%` : '—']]
     });
   }

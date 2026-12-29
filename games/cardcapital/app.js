@@ -1,6 +1,6 @@
 /* CARD & CAPITAL の画面側。状態を表示して、操作を core.js に渡すだけ */
 (() => {
-  const K = CapitalCore, R = K.RULES, $ = (q) => document.querySelector(q), app = $('#app'), dialog = $('#dialog');
+  const K = CapitalCore, R = K.RULES, $ = (q) => document.querySelector(q), app = $('#app'), ranking = $('#ranking'), dialog = $('#dialog');
   const DEBUG = new URLSearchParams(location.search).has('debug');
   const cr = (n) => `${n.toLocaleString('en-US')} Cr`, signed = (n) => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '＋'}${Math.abs(n).toLocaleString('en-US')}</span>`;
   const styles = { careful: '慎重', standard: '標準', bold: '積極' };
@@ -69,13 +69,14 @@
         ${prefs.seasons ? `<p class="dim">${prefs.seasons}シーズン中 優勝${prefs.wins}回　最高資産 ${cr(prefs.best)}</p>` : ''}
         ${now.state === 'broken' ? `<div class="sheet"><p class="down">保存データが壊れていて、続きを読めません。</p>${old.state === 'ok' ? `<div class="row"><button type="button" data-do="restore">1つ前の保存（第${old.g.round}期）から続ける</button></div>` : '<p>1つ前の保存も見つかりませんでした。</p>'}</div>` : ''}
         <div class="row">${now.state === 'ok' ? `<button type="button" class="main" data-do="continue">続きから（第${now.g.round}期）</button><button type="button" data-do="setup">新しく始める</button>` : '<button type="button" class="main" data-do="setup">新しく始める</button>'}</div>
-        <div class="row"><button type="button" data-do="rules">遊び方</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${warn()}</div>`;
+        <div class="row"><button type="button" data-do="rules">遊び方</button><button type="button" data-do="ranking">ランキング</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${warn()}</div>`;
     },
+    ranking: () => '<div data-slot></div><div class="dock row end"><button type="button" class="main" data-do="title">戻る</button></div>',
     setup: () => `<div class="title"><form class="sheet" id="setup" style="text-align:left;width:min(100%,480px);display:grid;gap:10px"><h2>新しいシーズン</h2>
       <fieldset style="border:0;padding:0;margin:0"><legend class="dim">CPUの強さ</legend>
-      <label class="choice"><input type="radio" name="level" value="easy" /><span>やさしい<br /><small class="dim">弱い順に出し、たまにパスする</small></span></label>
+      <label class="choice"><input type="radio" name="level" value="easy" /><span>やさしい<br /><small class="dim">弱い順に出し、たまにパスする。ランキングには載らない</small></span></label>
       <label class="choice"><input type="radio" name="level" value="normal" checked /><span>ふつう<br /><small class="dim">出たカードを覚え、強いカードを温存する</small></span></label></fieldset>
-      <label>シード（同じ数字なら同じ配り方。空でもよい）<br /><input type="text" name="seed" inputmode="numeric" pattern="[0-9]{0,9}" maxlength="9" title="数字9桁まで" /></label>
+      <label>シード（同じ数字なら同じ配り方。空でもよい。決めるとランキングには載りません）<br /><input type="text" name="seed" inputmode="numeric" pattern="[0-9]{0,9}" maxlength="9" title="数字9桁まで" /></label>
       ${load(SAVE).state === 'ok' ? '<p class="down">始めると、保存中の続きは消えます。</p>' : ''}
       <div class="row end"><button type="button" data-do="title">戻る</button><button class="main">開始</button></div></form></div>`,
     ROUND_START(){
@@ -120,7 +121,7 @@
       const list = K.standings(G), my = list.find((e) => e.who === 0), t = me().totals, num = (n) => n.toLocaleString('en-US');
       const deals = [...new Set(G.ledger.filter((l) => l.player === 0 && l.contract).map((l) => l.contract))].map((id) => { const l = G.ledger.filter((x) => x.contract === id && x.player === 0), b = l.find((x) => x.type === 'bid'); return { def: G.names[id], round: b.round, paid: -b.amount, profit: l.reduce((s, x) => s + x.amount, 0) }; });
       return `<div class="sheet"><h2>決算　${my.place === 1 ? 'あなたの優勝！' : `あなたは${my.place}位`}</h2><div class="scroll"><table><tr><th>順位</th><th>総資産</th><th>カード1位</th><th>カード報酬</th><th>契約の損益</th></tr>${list.map((e) => { const p = G.players[e.who]; return `<tr class="${e.who ? '' : 'me'}"><td>${e.place}位 ${p.name}</td><td>${cr(e.assets)}</td><td>${p.firsts}回</td><td>${num(p.totals.reward)}</td><td>${signed(p.totals.yield + p.totals.back + p.totals.bid)}</td></tr>`; }).join('')}</table></div></div>
-        <div class="sheet"><h3>あなたの内訳</h3><p>元手 ${num(R.cash)} ＋ カード ${num(t.reward)} ＋ 収益 ${num(t.yield)} ＋ 返戻 ${num(t.back)} − 入札 ${num(-t.bid)} ＝ <b>${cr(me().cash)}</b></p>
+        ${G.ranked ? '<div data-slot></div>' : ''}<div class="sheet"><h3>あなたの内訳</h3><p>元手 ${num(R.cash)} ＋ カード ${num(t.reward)} ＋ 収益 ${num(t.yield)} ＋ 返戻 ${num(t.back)} − 入札 ${num(-t.bid)} ＝ <b>${cr(me().cash)}</b></p>
           ${deals.length ? `<div class="scroll"><table><tr><th>契約</th><th>買った期</th><th>支払い</th><th>損益</th></tr>${deals.map((d) => `<tr><td>${R.contracts[d.def].name}</td><td>第${d.round}期</td><td>${num(d.paid)}</td><td>${signed(d.profit)}</td></tr>`).join('')}</table></div>` : '<p>契約はありませんでした。</p>'}</div>
         <div class="sheet"><h3>総資産の移り変わり</h3><div class="scroll"><table><tr><th>期</th>${me().history.map((_, i) => `<th>${i + 1}</th>`).join('')}</tr>${G.players.map((p, i) => `<tr class="${i ? '' : 'me'}"><td>${p.name}</td>${p.history.map((v) => `<td>${num(v)}</td>`).join('')}</tr>`).join('')}</table></div>
           <h3>カードの順位</h3><div class="scroll"><table>${G.players.map((p, i) => `<tr class="${i ? '' : 'me'}"><td>${p.name}</td>${p.ranks.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div><p class="dim">シード ${G.seed}</p></div>
@@ -131,7 +132,9 @@
     document.documentElement.classList.toggle('large', prefs.large);
     const key = screen === 'game' ? G.phase : screen, same = app.dataset.view === key, scroll = app.querySelector('.hand')?.scrollLeft;
     const at = same && document.activeElement && document.activeElement !== document.body ? (document.activeElement.dataset.do ? `[data-do=${document.activeElement.dataset.do}]` : document.activeElement.id ? `#${document.activeElement.id}` : document.activeElement.name === 'def' ? `[value=${document.activeElement.value}]` : null) : null;
+    ranking.hidden = true; document.body.append(ranking); // 名前の入力と順位表は作り直さず、必要な画面へ移す
     app.innerHTML = views[key]() + (screen === 'game' ? warn() : ''); app.dataset.view = key;
+    const slot = app.querySelector('[data-slot]'); if(slot){ slot.append(ranking); ranking.hidden = false; }
     if(!same) scrollTo(0, 0);
     const hand = app.querySelector('.hand'); if(hand && same) hand.scrollLeft = scroll;
     const target = key === 'CARD_PLAY' ? (keyboard && app.querySelector('.card[tabindex="0"]')) : (at && app.querySelector(at)) || app.querySelector('.main:not(:disabled)') || app.querySelector('input:not(:disabled)');
@@ -139,8 +142,9 @@
   }
 
   /* ---------- 操作 ---------- */
+  const tell = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail })); // 歴代トップ10（../ranking.js）へ
   function start(level, seed){
-    G = K.newGame(seed, level); G.names = {}; screen = 'game'; picked = []; bid = null; act();
+    G = K.newGame(seed ?? Math.floor(Math.random() * 1e9), level); G.names = {}; G.ranked = seed === null && level === 'normal'; tell('gamestart'); screen = 'game'; picked = []; bid = null; act();
   }
   function toggle(id){
     const c = G.card, hand = me().hand, same = hand.filter((x) => K.rankOf(x) === K.rankOf(id));
@@ -153,12 +157,13 @@
   dialog.addEventListener('close', schedule);
   const actions = {
     title(){ clearTimeout(timer); screen = 'title'; dialog.close(); render(); }, setup(){ screen = 'setup'; render(); },
-    continue(){ G = load(SAVE).g; screen = 'game'; picked = []; bid = null; render(); schedule(); },
+    ranking(){ screen = 'ranking'; render(); tell('rankingopen'); },
+    continue(){ tell('gamestart'); G = load(SAVE).g; screen = 'game'; picked = []; bid = null; render(); schedule(); if(G.phase === 'FINAL' && G.ranked) tell('rankingopen'); },
     restore(){ G = load(OLD).g; screen = 'game'; picked = []; bid = null; act(); },
     next(){
       if(!K.proceed(G)) return;
       picked = []; cursor = 0; bid = null; notice = '';
-      if(G.phase === 'FINAL' && !G.counted){ G.counted = true; prefs.seasons++; if(K.standings(G).some((e) => e.who === 0 && e.place === 1)) prefs.wins++; prefs.best = Math.max(prefs.best, me().cash); savePrefs(); }
+      if(G.phase === 'FINAL' && !G.counted){ G.counted = true; prefs.seasons++; if(K.standings(G).some((e) => e.who === 0 && e.place === 1)) prefs.wins++; prefs.best = Math.max(prefs.best, me().cash); savePrefs(); if(G.ranked) tell('gameover', { score: me().cash }); }
       if(G.phase === 'CARD_PLAY' && G.card.turn === 0) audio.sound('turn');
       act();
     },
@@ -193,7 +198,7 @@
   });
   app.addEventListener('submit', (e) => {
     e.preventDefault(); if(e.target.id !== 'setup') return;
-    const f = new FormData(e.target); audio.unlock(); start(f.get('level'), f.get('seed') === '' ? Math.floor(Math.random() * 1e9) : Number(f.get('seed')));
+    const f = new FormData(e.target); audio.unlock(); start(f.get('level'), f.get('seed') === '' ? null : Number(f.get('seed')));
   });
   app.addEventListener('change', (e) => {
     if(e.target.name === 'def') bid = { def: e.target.value, bid: R.contracts[e.target.value].price };

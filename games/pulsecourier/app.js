@@ -98,8 +98,8 @@
   let drift = 0, trail = [], sparks = [], popups = [], ring = 0, hurt = 0;
 
   /* ---------- UI ---------- */
-  const screens = { TITLE: 'title', GUIDE: 'guide', COUNTDOWN: 'count', PAUSED: 'paused', RESULT: 'result' };
-  const mainButton = { TITLE: 'start', GUIDE: 'guideOk', PAUSED: 'resume', RESULT: 'retry' };
+  const screens = { TITLE: 'title', GUIDE: 'guide', RANKING: 'ranking', COUNTDOWN: 'count', PAUSED: 'paused', RESULT: 'result' };
+  const mainButton = { TITLE: 'start', GUIDE: 'guideOk', RANKING: 'closeRanking', PAUSED: 'resume', RESULT: 'retry' };
   function go(next){
     state = next;
     for(const [name, id] of Object.entries(screens)) $(id).hidden = name !== next;
@@ -123,7 +123,9 @@
     $('fill').style.width = `${t / C.duration * 100}%`;
   }
 
+  const tell = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail })); // 歴代トップ10（../ranking.js）へ
   function begin(beat){
+    tell('gamestart');
     sim = P.createSim(course);
     owed = 0; flips = 0; blend = 1;
     trail = []; sparks = []; popups = []; ring = 0; hurt = 0;
@@ -158,6 +160,8 @@
       dt.textContent = k; dd.textContent = v; return [dt, dd];
     }));
     go('RESULT');
+    $('resultRanking').hidden = !ranked || !!scripted;
+    if(ranked && !scripted) tell('gameover', { score });
     // 連打の勢いでリトライを押してしまわないよう、少しだけ待つ
     const buttons = [$('retry'), $('toTitle')];
     buttons.forEach((b) => { b.disabled = true; });
@@ -190,6 +194,8 @@
     else{ guideThenStart = true; go('GUIDE'); }
   });
   click('openGuide', () => { guideThenStart = false; go('GUIDE'); });
+  click('openRanking', () => { go('RANKING'); tell('rankingopen'); });
+  click('closeRanking', () => go('TITLE'));
   click('guideOk', () => {
     settings.guideSeen = true; store.save();
     if(guideThenStart) begin(1); else go('TITLE');
@@ -229,6 +235,7 @@
   });
   $('app').addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('keydown', (e) => {
+    if(e.target.closest('input') && e.code !== 'Escape') return; // 名前の入力と設定を邪魔しない
     const inSettings = !$('settings').hidden;
     if(e.code === 'Space'){
       if(['PLAYING', 'COUNTDOWN', 'ENDING'].includes(state) || e.repeat) e.preventDefault();
@@ -239,6 +246,7 @@
     }else if(e.code === 'Escape' && !e.repeat){
       if(inSettings) showSettings(false);
       else if(state === 'PAUSED') $('resume').click();
+      else if(state === 'RANKING') go('TITLE');
       else pause();
     }else if(e.code === 'KeyM' && !e.repeat) toggleMute();
   });

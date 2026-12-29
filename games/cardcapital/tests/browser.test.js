@@ -1,18 +1,18 @@
 // 画面テスト（Playwright が必要）: node tests/browser.test.js [公開URL か -] [画像の保存先]
 const fs = require('fs'), http = require('http'), path = require('path'), { chromium, devices } = require('playwright');
-const out = process.argv[3]; let base = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null, bad = 0;
+const out = process.argv[3]; const fake = require('../../common/tests/fake-store.js'); let base = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null, bad = 0;
 const ok = (n, pass, note = '') => { console.log(pass ? 'ok  ' : 'FAIL', n, note); if(!pass) bad++; };
-const root = path.join(__dirname, '../..');
+const root = path.join(__dirname, '../../..');
 const shot = (p, n) => out && p.screenshot({ path: `${out}${n}.png` });
 const phase = (p, s) => p.waitForFunction((x) => (CAPITAL.screen === 'game' ? CAPITAL.G.phase : CAPITAL.screen) === x, s, { timeout: 15000 });
 const now = (p) => p.evaluate(() => CAPITAL.screen === 'game' ? CAPITAL.G.phase : CAPITAL.screen);
 const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || CAPITAL.G.card.turn === 0, null, { timeout: 15000 });
 (async () => {
-  if(!base) base = await new Promise((done) => { const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }; const s = http.createServer((q, a) => { const f = path.join(root, path.normalize(q.url.split('?')[0])); fs.readFile(f, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'text/plain' }); a.end(b); }); }).listen(0, () => done(`http://localhost:${s.address().port}/cardcapital/index.html`)); });
+  if(!base) base = await new Promise((done) => { const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' }; const s = http.createServer((q, a) => { const f = path.join(root, path.normalize(q.url.split('?')[0])); fs.readFile(f, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'text/plain' }); a.end(b); }); }).listen(0, () => done(`http://localhost:${s.address().port}/games/cardcapital/index.html`)); });
   const browser = await chromium.launch();
   const open = async (o = {}, prefs = { speed: 0 }, init) => {
-    const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...o }); if(init) await c.addInitScript(init);
-    const p = await c.newPage(); p.outside = []; p.on('pageerror', (e) => ok('エラーなし', false, e.message)); p.on('request', (r) => { if(new URL(r.url()).host !== new URL(base).host) p.outside.push(r.url()); });
+    const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...o }); if(init) await c.addInitScript(init); await fake(c);
+    const p = await c.newPage(); p.outside = []; p.on('pageerror', (e) => ok('エラーなし', false, e.message)); p.on('request', (r) => { if(new URL(r.url()).host !== new URL(base).host && !r.url().startsWith('https://firestore.googleapis.com/')) p.outside.push(r.url()); });
     await p.goto(`${base}?debug=1`); if(prefs && !init){ await p.evaluate((x) => localStorage.setItem('cardCapital', JSON.stringify(x)), prefs); await p.reload(); } return p;
   };
   const begin = async (p, seed = 7) => { await p.click('[data-do=setup]'); await p.fill('[name=seed]', String(seed)); await p.click('#setup .main'); await phase(p, 'ROUND_START'); };
@@ -43,7 +43,7 @@ const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || C
       const g = await p.evaluate(() => { const g = CAPITAL.G; return { check: CapitalCore.check(g), left: g.players.map((x) => x.contracts.length), seasons: CAPITAL.prefs.seasons, names: g.ledger.filter((l) => l.contract).every((l) => g.names[l.contract]) }; });
       ok('収支が合い、契約が残らず、成績が1回だけ付く', g.check === null && g.left.join() === '0,0,0,0' && g.seasons === 1 && g.names, JSON.stringify(g));
       const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-do=log]')]); ok('記録を書き出せる', JSON.parse(fs.readFileSync(await file.path())).ledger.length > 50);
-      await p.reload(); await p.click('[data-do=continue]'); ok('決算を開き直しても成績が増えない', await p.evaluate(() => CAPITAL.prefs.seasons) === 1); ok('外部通信なし', !p.outside.length, p.outside.join());
+      await p.reload(); await p.click('[data-do=continue]'); ok('決算を開き直しても成績が増えない', await p.evaluate(() => CAPITAL.prefs.seasons) === 1); ok('ランキング以外の通信なし', !p.outside.length, p.outside.join());
     },
     async 保存(){
       const p = await open(); await begin(p, 11); const cash = () => p.evaluate(() => CAPITAL.G.players.map((x) => x.cash).join());

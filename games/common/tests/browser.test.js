@@ -3,13 +3,14 @@
 const fs = require('fs'), http = require('http'), path = require('path');
 const { chromium, devices } = require('playwright');
 const [name, address, out] = process.argv.slice(2);
+const fake = require('./fake-store.js'); // 歴代トップ10は ranking.test.js で試す
 const own = require(path.join(__dirname, '../..', name, 'tests/browser.js')); // { key, boxes, play(ctx) }
 let bad = 0, base = address && address !== '-' ? address : null;
 const ok = (label, pass, note = '') => { console.log(pass ? 'ok  ' : 'FAIL', label, note); if(!pass) bad++; };
 const root = path.join(__dirname, '../..');
 const serve = () => new Promise((done) => {
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html' };
-  const server = http.createServer((q, a) => { const f = path.join(root, path.normalize(q.url.split('?')[0])); fs.readFile(f, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'text/plain' }); a.end(b); }); }).listen(0, () => done(`http://localhost:${server.address().port}/${name}/index.html`));
+  const server = http.createServer((q, a) => { const f = path.join(root, '..', path.normalize(q.url.split('?')[0])); fs.readFile(f, (e, b) => { a.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(f)] || 'text/plain' }); a.end(b); }); }).listen(0, () => done(`http://localhost:${server.address().port}/games/${name}/index.html`));
 });
 const state = (p, s) => p.waitForFunction((x) => GAME.kit.state === x, s, { timeout: 15000 });
 const shot = (p, label) => out && p.screenshot({ path: `${out}${name}-${label}.png` });
@@ -18,10 +19,10 @@ const shot = (p, label) => out && p.screenshot({ path: `${out}${name}-${label}.p
   base = base || await serve();
   const browser = await chromium.launch();
   const open = async (options = {}, init) => {
-    const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }); if(init) await c.addInitScript(init);
+    const c = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }); if(init) await c.addInitScript(init); await fake(c);
     const p = await c.newPage(); p.outside = [];
     p.on('pageerror', (e) => ok('エラーなし', false, e.message));
-    p.on('request', (r) => { if(new URL(r.url()).host !== new URL(base).host) p.outside.push(r.url()); });
+    p.on('request', (r) => { if(new URL(r.url()).host !== new URL(base).host && !r.url().startsWith('https://firestore.googleapis.com/')) p.outside.push(r.url()); });
     await p.goto(`${base}?debug=1`); return p;
   };
   const jobs = {
@@ -44,7 +45,7 @@ const shot = (p, label) => out && p.screenshot({ path: `${out}${name}-${label}.p
         if(i === 0){ const s = await p.evaluate(() => [GAME.sim.hp, GAME.sim.score, GAME.sim.combo]); ok('もう一回で初期化', s[0] === 3 && s[1] < 50 && s[2] === 0, s.join()); await p.evaluate(() => { GAME.speed = 1; }); }
         await p.evaluate(() => GAME.kill()); await state(p, 'result');
       }
-      ok('10回くり返しても動く', true); ok('外部通信なし', !p.outside.length, p.outside.join());
+      ok('10回くり返しても動く', true); ok('ランキング以外の通信なし', !p.outside.length, p.outside.join());
       await p.context().setOffline(true); await p.waitForFunction(() => !document.querySelector('[data-do=retry]').disabled); await p.click('[data-do=retry]'); await state(p, 'play'); ok('通信を切っても遊べる', true);
     },
     async 保存(){

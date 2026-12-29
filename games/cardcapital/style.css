@@ -1,4 +1,4 @@
-:root{--paper:#f3ead6; --sheet:#fffaf0; --ink:#1d2f33; --teal:#1f5f60; --deep:#174748; --line:#b9ad90; --dim:#5d6a66; --red:#b0321f; --gold:#b97a12}
+:root{--paper:#f3ead6; --sheet:#fffaf0; --ink:#1d2f33; --teal:#1f5f60; --deep:#174748; --line:#b9ad90; --dim:#5d6a66; --red:#b0321f; --gold:#b97a12; --mark:#8a5200}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html{font-size:16px; background:var(--paper); color:var(--ink)} html.large{font-size:19px}

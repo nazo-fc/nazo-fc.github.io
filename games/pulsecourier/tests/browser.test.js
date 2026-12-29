@@ -2,12 +2,13 @@
 // file:// と addInitScript の組み合わせはリロードで localStorage が消えることがあるので、http で配信して試す。
 const fs = require('fs'), http = require('http'), path = require('path');
 const P = require('../core.js'), { chromium, devices } = require('playwright');
+const fake = require('../../common/tests/fake-store.js');
 const out = process.argv[3];
 let url = process.argv[2];
 const serve = () => new Promise((done) => {
-  const server = http.createServer((q, a) => fs.readFile(path.join(__dirname, '..', path.normalize(q.url.split('?')[0])), (err, body) => {
-    a.writeHead(err ? 404 : 200, { 'content-type': q.url.includes('.js') ? 'text/javascript' : 'text/html' }); a.end(body);
-  })).listen(0, () => done(`http://localhost:${server.address().port}/index.html`));
+  const server = http.createServer((q, a) => fs.readFile(path.join(__dirname, '../../..', path.normalize(q.url.split('?')[0])), (err, body) => {
+    a.writeHead(err ? 404 : 200, { 'content-type': q.url.includes('.js') ? 'text/javascript' : q.url.includes('.css') ? 'text/css' : 'text/html' }); a.end(body);
+  })).listen(0, () => done(`http://localhost:${server.address().port}/games/pulsecourier/index.html`));
 });
 let bad = 0;
 const ok = (name, pass, note = '') => { console.log(pass ? 'ok  ' : 'FAIL', name, note); if(!pass) bad++; };
@@ -20,10 +21,10 @@ const shot = (p, name) => out && p.screenshot({ path: `${out}${name}.png` });
   const browser = await chromium.launch();
   const open = async (options = {}, seen = true, search = '?debug=1') => {
     const c = await browser.newContext({ viewport: { width: 960, height: 600 }, ...options });
-    const p = await c.newPage(); p.outside = [];
+    await fake(c); const p = await c.newPage(); p.outside = [];
     p.on('pageerror', (e) => ok('エラーなし', false, e.message));
     p.on('console', (m) => m.type() === 'error' && !m.location().url.endsWith('favicon.ico') && ok('コンソールエラーなし', false, m.text()));
-    p.on('request', (r) => { if(new URL(r.url()).host !== new URL(url).host) p.outside.push(r.url()); });
+    p.on('request', (r) => { if(new URL(r.url()).host !== new URL(url).host && !r.url().startsWith('https://firestore.googleapis.com/')) p.outside.push(r.url()); });
     if(seen) await c.addInitScript(() => { if(!localStorage.getItem('pulseCourier')) localStorage.setItem('pulseCourier', JSON.stringify({ schemaVersion: 1, settings: { guideSeen: true } })); });
     await p.goto(url + search); return p;
   };
@@ -46,7 +47,7 @@ const shot = (p, name) => out && p.screenshot({ path: `${out}${name}.png` });
       await p.click('#openSettings'); ok('T16 設定が残る', !(await p.isChecked('#setSfx'))); await shot(p, 'settings'); await p.click('#closeSettings');
       await p.click('#start'); ok('2回目はガイドなし', await p.evaluate(() => PULSE.state) === 'COUNTDOWN');
       await p.context().setOffline(true); await p.evaluate(() => { PULSE.speed = 12; }); await until(p, 'RESULT'); await p.waitForFunction(() => !document.getElementById('retry').disabled); await p.click('#retry'); await until(p, 'PLAYING');
-      ok('T25 通信を切っても遊べる', true); ok('T25 外部通信なし', p.outside.length === 0, p.outside.join());
+      ok('T25 通信を切っても遊べる', true); ok('T25 ランキング以外の通信なし', p.outside.length === 0, p.outside.join());
     },
     async () => { // 失敗・リトライ連続
       const p = await open(); await p.evaluate(() => { PULSE.speed = 12; }); await p.click('#start');
@@ -88,7 +89,7 @@ const shot = (p, name) => out && p.screenshot({ path: `${out}${name}.png` });
       }
     },
     async () => { // 保存できないブラウザ・別シード
-      const c = await browser.newContext(); await c.addInitScript(() => Object.defineProperty(window, 'localStorage', { get(){ throw new DOMException('no', 'SecurityError'); } }));
+      const c = await browser.newContext(); await fake(c); await c.addInitScript(() => Object.defineProperty(window, 'localStorage', { get(){ throw new DOMException('no', 'SecurityError'); } }));
       const p = await c.newPage(); let error = ''; p.on('pageerror', (e) => { error = e.message; }); await p.goto(url + '?debug=1&seed=5');
       ok('保存できなくても遊べる（通知あり）', !error && (await p.textContent('#notice')).includes('保存できません'), error); ok('T18 開発用シード', await p.evaluate(() => PULSE.course.seed) === 5);
     }

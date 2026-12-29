@@ -9,7 +9,7 @@
   let trail = [], pops = [], glow = 0, hurt = 0, full = 0;
 
   const kit = Kit({
-    key: 'orbitRelay', title: ['ORBIT', 'RELAY'], lead: '2つの軌道を切り替えて、中継器を直し続けろ',
+    ranking: 'orbitrelay', key: 'orbitRelay', title: ['ORBIT', 'RELAY'], lead: '2つの軌道を切り替えて、中継器を直し続けろ',
     help: [
       'ドローンは勝手に回る。<b>下の大きなボタンかSpaceで、内と外の軌道を切り替える。</b>',
       '<b>金のひし形（中継器）</b>を取ると得点とゲージ。続けて取ると倍率が上がる。6秒空くと切れる。二重のひし形は2倍。',
@@ -51,7 +51,7 @@
     const d = kit.data, record = sim.score > d.highScore;
     if(record) d.highScore = sim.score;
     kit.finish({
-      headline: `${names[sim.lastHit]}に衝突`, score: sim.score, record, note: record ? '新記録！' : `自己ベスト ${d.highScore}`,
+      ranked: fixed === null, headline: `${names[sim.lastHit]}に衝突`, score: sim.score, record, note: record ? '新記録！' : `自己ベスト ${d.highScore}`,
       stats: [['生存時間', `${(sim.tick / O.HZ).toFixed(1)}秒`], ['回収', sim.collected], ['最大コンボ', sim.bestCombo], ['修復', sim.repairs]]
     });
   }

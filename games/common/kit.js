@@ -3,7 +3,7 @@
    const kit = Kit({
      key, title:[白字, 色字], lead, help:[…], best:(data) => 文字, defaults:{…},
      flags:[[設定名, 表示名]], sounds:{ 名前:(tone, 値) => … }, count:{ start, resume }, endDelay,
-     begin(option), tick(dt), draw(state), hide()
+     begin(option), tick(dt), draw(state), hide(), ranking: 歴代トップ10でのゲーム名（../ranking.js を app.js の後に読む）
    }) */
 function Kit(o){
   const $ = (q) => document.querySelector(q);
@@ -48,13 +48,14 @@ function Kit(o){
   const screens = {
     title: el(`<section class="overlay"><div class="panel"><h1>${o.title[0]} <span>${o.title[1]}</span></h1><p>${o.lead}</p><p class="best"></p>
       <div class="buttons"><button type="button" class="main" data-do="start">スタート</button></div>
-      <div class="buttons extra"><button type="button" data-do="help">遊び方</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${notice}</div></section>`),
+      <div class="buttons extra"><button type="button" data-do="help">遊び方</button><button type="button" data-do="ranking">ランキング</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${notice}</div></section>`),
     help: el(`<section class="overlay"><div class="panel"><h2>遊び方</h2><ul class="help">${o.help.map((h) => `<li>${h}</li>`).join('')}</ul><div class="buttons"><button type="button" class="main" data-do="back">戻る</button></div></div></section>`),
+    ranking: el(`<section class="overlay"><div class="panel"><h2>歴代トップ10</h2><div data-ranking="${o.ranking}" data-lazy>読み込み中…</div><div class="buttons"><button type="button" class="main" data-do="back">戻る</button></div></div></section>`),
     count: el('<section class="overlay count" aria-live="assertive"></section>'),
     paused: el(`<section class="overlay"><div class="panel"><h2>ポーズ中</h2><div class="buttons"><button type="button" class="main" data-do="resume">再開</button></div>
       <div class="buttons"><button type="button" data-do="restart">最初から</button><button type="button" data-do="settings">設定</button><button type="button" data-do="quit">タイトルへ</button></div></div></section>`),
-    result: el(`<section class="overlay"><div class="panel"><h2 class="headline"></h2><div class="big"></div><p class="record"></p><dl class="stats"></dl>
-      <div class="buttons"><button type="button" class="main" data-do="retry">もう一回</button><button type="button" data-do="title">タイトルへ</button></div>${notice}</div></section>`)
+    result: el(`<section class="overlay"><div class="panel high"><h2 class="headline"></h2><div class="big"></div><p class="record"></p><dl class="stats"></dl>
+      <div class="buttons"><button type="button" class="main" data-do="retry">もう一回</button><button type="button" data-do="title">タイトルへ</button></div>${notice}<div data-entry></div><div data-ranking="${o.ranking}" data-lazy hidden></div></div></section>`)
   };
   const flags = [['vibration', '振動'], ...(o.flags || [])];
   const settings = el(`<section class="overlay" hidden><div class="panel"><h2>設定</h2>
@@ -78,7 +79,8 @@ function Kit(o){
     focus(screens[state]);
     if(o.change) o.change(state);
   }
-  function begin(value){ option = value; o.begin(value); count('start'); }
+  const tell = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail }));
+  function begin(value){ option = value; tell('gamestart'); o.begin(value); count('start'); }
   function count(kind){
     counting = kind; countLeft = (o.count && o.count[kind]) || 0; countNow = '';
     go(countLeft ? 'count' : 'play');
@@ -92,7 +94,7 @@ function Kit(o){
     ask.querySelector('p').textContent = text; ask.querySelector('[data-do=yes]').textContent = yes;
     onYes = action; ask.hidden = false; focus(ask);
   }
-  // 1プレイの終わり。少し余韻を見せてから結果を出す
+  // 1プレイの終わり。少し余韻を見せてから結果を出す。ranked が false なら歴代トップ10に載せない
   kit.finish = (r) => { result = r; endLeft = (o.endDelay || 500) / 1000; kit.state = 'ending'; save(); };
   function showResult(){
     const s = screens.result, set = (q, t) => { s.querySelector(q).textContent = t; };
@@ -102,6 +104,8 @@ function Kit(o){
       const dt = document.createElement('dt'), dd = document.createElement('dd');
       dt.textContent = k; dd.textContent = v; return [dt, dd];
     }));
+    s.querySelector('[data-ranking]').hidden = result.ranked === false;
+    if(result.ranked !== false) tell('gameover', { score: result.score });
     if(result.record) sound('record');
     // 連打や押しっぱなしの勢いで再開しないよう、少しだけ待つ
     const buttons = [...s.querySelectorAll('button')];
@@ -111,7 +115,7 @@ function Kit(o){
   kit.pause = pause; kit.begin = begin; kit.confirm = confirm; kit.go = go;
 
   const actions = {
-    start: () => begin(), retry: () => begin(option), help: () => go('help'), back: () => go('title'), title: () => go('title'),
+    start: () => begin(), retry: () => begin(option), help: () => go('help'), ranking: () => { go('ranking'); tell('rankingopen'); }, back: () => go('title'), title: () => go('title'),
     resume: () => count(counting === 'start' && countLeft > 0 ? 'start' : 'resume'),
     restart: () => confirm('今のプレイをやめて、最初からやり直しますか？', '最初から', () => begin(option)),
     quit: () => confirm('今のプレイをやめて、タイトルに戻りますか？記録は残りません。', 'タイトルへ', () => go('title')),
@@ -141,13 +145,14 @@ function Kit(o){
     if(o.change) o.change(kit.state);
   });
   document.addEventListener('keydown', (e) => {
+    if(e.target.closest('input') && e.code !== 'Escape') return; // 名前の入力と設定を邪魔しない
     const covered = !ask.hidden || !settings.hidden;
     if(e.repeat){ if(['Space', 'Enter'].includes(e.code)) e.preventDefault(); return; }
     if(e.code === 'Escape'){
       if(!ask.hidden) actions.no();
       else if(!settings.hidden) actions.closeSettings();
       else if(kit.state === 'paused') actions.resume();
-      else if(kit.state === 'help') actions.back();
+      else if(['help', 'ranking'].includes(kit.state)) actions.back();
       else pause();
     }else if(e.code === 'Enter' && !e.target.closest('button,a,input') && !covered){
       const b = screens[kit.state] && screens[kit.state].querySelector('.main'); if(b) b.click();
