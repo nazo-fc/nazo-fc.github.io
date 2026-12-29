@@ -10,6 +10,7 @@ NAZO.FC
 - assets/config.js   掲示板とカウンターの保存先（Firebase のプロジェクト ID）
 - assets/site.js     カウンターと掲示板の動き
 - game.html          ゲーセン（ゲームの入口。各ゲームは games/ に1つずつ置く）
+- games/pulsecourier/  PULSE COURIER（中の README.md に仕様との対応とテスト結果）
 - games/ranking.js   歴代トップ10（どのゲームでも使える）
 - keyword.html       キーワードエリア（中身は暗号化して assets/secret.js に入れる）
 - tools/lock.mjs     その暗号化をする道具。パスワードと元の文章はここに置かない
