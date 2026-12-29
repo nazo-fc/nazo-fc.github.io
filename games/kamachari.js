@@ -7,7 +7,7 @@ const KamaRun = (() => {
   const JUMP2 = 4.1;
   const COYOTE = 5;  // 崖から出た直後でも普通のジャンプにする猶予
   const BUFFER = 6;  // 着地直前に押したジャンプを覚えておく時間
-  const speedAt = (x) => 2 + Math.min(2.2, x / 11000);
+  const speedAt = (x) => 2 + Math.min(3, x / 4000);
 
   // コース。x が進むほど先を作り足す。
   function createCourse(rand = Math.random){
