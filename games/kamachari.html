@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>カマチャリ走 | NAZO.FC ゲーセン</title>
+  <meta name="description" content="カマキリハンドルのチャリで、穴と障害物を飛び越えて走るゲーム" />
+  <style>
+    *{box-sizing:border-box}
+    [hidden]{display:none !important}
+    body{margin:0; min-height:100vh; min-height:100dvh; background:#000; color:#fff; font:15px/1.6 "MS PGothic","MS Pゴシック",Osaka,"Hiragino Kaku Gothic ProN",sans-serif; user-select:none; -webkit-user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+    main{width:min(100% - 16px, 520px, max(240px, (100vh - 150px) * 1.2)); margin:0 auto; padding:8px 0}
+    .row{display:flex; justify-content:space-between; align-items:center; gap:8px}
+    a{color:#6cf; padding:8px 0}
+    button{min-height:40px; padding:0 14px; font:inherit; color:#000; background:#ddd; border:2px outset #eee; border-radius:0}
+    #score{font-size:22px; font-weight:bold; color:#ff0}
+    #best{color:#f9f}
+    .stage{position:relative; border:4px ridge #9999cc}
+    canvas{display:block; width:100%; image-rendering:pixelated}
+    #panel{position:absolute; inset:0; display:grid; place-content:center; text-align:center; background:rgba(0,0,0,.6)}
+    .big{font-size:26px; color:#ff3300}
+    .record{color:#ff0}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="row"><a href="../game.html">←ゲーセンへ</a><button type="button" id="sound">音 OFF</button></div>
+    <div class="row"><span id="score"></span><span id="best"></span></div>
+    <div class="stage">
+      <canvas id="screen" width="240" height="200" role="img" aria-label="カマチャリ走のゲーム画面"></canvas>
+      <div id="panel" role="status"></div>
+    </div>
+    <div class="row"><small id="detail"></small><small>スペースキーでもジャンプ</small></div>
+  </main>
+  <script src="./kamachari.js"></script>
+</body>
+</html>
