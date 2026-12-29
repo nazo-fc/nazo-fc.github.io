@@ -17,6 +17,20 @@ service cloud.firestore {
         && request.resource.data.body.size() <= 500
         && request.resource.data.createdAt == request.time;
     }
+    // ゲームの記録。games/ゲーム名/scores に1件ずつ。ありえない点数は弾く。
+    match /games/{game}/scores/{scoreId} {
+      allow read: if true;
+      allow create: if game.matches('[a-z0-9]{1,20}')
+        && request.resource.data.keys().hasOnly(['name', 'score', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'score', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 12
+        && request.resource.data.score is int
+        && request.resource.data.score > 0
+        && request.resource.data.score <= (game == 'kamachari' ? 5000 : 1000000)
+        && request.resource.data.createdAt == request.time;
+    }
     // 訪問者カウンター。1ずつ増やすことしかできない。
     match /counters/top {
       allow read: if true;

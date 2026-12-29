@@ -273,24 +273,33 @@ else (() => {
       bike.vy -= 0.28; bike.y += bike.vy; angle -= 0.22;
       if(crashTime > 45){
         mode = 'over';
+        document.body.classList.remove('playing');
         const now = KamaRun.score(bike), record = now > best;
         if(record){ best = now; save(best); }
         hud();
         panel(`<b class="big">${bike.dead === 'fall' ? '落ちた！！' : 'ガシャーン！！'}</b><br />${now}点${record ? '<br /><b class="record">★自己ベスト更新★</b>' : ''}<br />タップでもう一回`);
+        document.dispatchEvent(new CustomEvent('gameover', { detail: { score: now } }));
       }
     }
   }
 
   function act(){
     if(mode === 'play') press = true;
-    else if(mode === 'title' || mode === 'over'){ reset(); mode = 'play'; panel(''); hud(); }
+    else if(mode === 'title' || mode === 'over'){
+      reset(); mode = 'play'; panel(''); hud();
+      document.body.classList.add('playing');
+      document.dispatchEvent(new CustomEvent('gamestart'));
+    }
     else if(mode === 'pause'){ mode = 'play'; panel(''); }
   }
   document.addEventListener('pointerdown', (e) => {
-    if(e.button === 0 && !e.target.closest('a,button')) act();
+    // 走っている間はどこを押してもジャンプ。それ以外は画面の中だけ（下のランキングを触れるように）
+    if(e.button !== 0 || e.target.closest('a,button,form')) return;
+    if(document.activeElement.tagName === 'INPUT') return; // 名前の入力中に押し間違えても始めない
+    if(mode === 'play' || e.target.closest('.stage')) act();
   });
   document.addEventListener('keydown', (e) => {
-    if(!['Space', 'ArrowUp', 'Enter'].includes(e.code) || e.target.closest('a,button')) return;
+    if(!['Space', 'ArrowUp', 'Enter'].includes(e.code) || e.target.closest('a,button,input')) return;
     e.preventDefault();
     if(!e.repeat) act();
   });

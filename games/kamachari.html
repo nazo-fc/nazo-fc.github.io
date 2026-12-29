@@ -20,6 +20,17 @@
     #panel{position:absolute; inset:0; display:grid; place-content:center; text-align:center; background:rgba(0,0,0,.6)}
     .big{font-size:26px; color:#ff3300}
     .record{color:#ff0}
+    .playing{touch-action:none}
+    #entry{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0}
+    #entry input{flex:1; min-width:120px; height:40px; padding:0 8px; font:inherit; font-size:16px; color:#000; background:#fff; border:2px inset #ccc; border-radius:0; user-select:text; -webkit-user-select:text}
+    #entryMessage{min-height:1.6em; margin:8px 0 0; text-align:center; color:#ff0; font-weight:bold}
+    h2{margin:12px 0 6px; font-size:16px; text-align:center; color:#ff0}
+    [data-ranking]{text-align:center}
+    .ranking{width:100%; border-collapse:collapse}
+    .ranking td{padding:4px; border-bottom:1px dotted #669; overflow-wrap:anywhere}
+    .ranking td:nth-child(2){text-align:left}
+    .ranking td:nth-child(3){text-align:right; color:#ff0; white-space:nowrap}
+    .ranking td:nth-child(1),.ranking td:nth-child(4){white-space:nowrap}
   </style>
 </head>
 <body>
@@ -31,7 +42,17 @@
       <div id="panel" role="status"></div>
     </div>
     <div class="row"><small id="detail"></small><small>スペースキーでもジャンプ</small></div>
+    <p id="entryMessage" role="status"></p>
+    <form id="entry" hidden>
+      <label for="player">名前</label>
+      <input id="player" name="player" maxlength="12" placeholder="名無し" autocomplete="off" />
+      <button type="submit">登録</button>
+    </form>
+    <h2>★歴代トップ10★</h2>
+    <div data-ranking="kamachari">読み込み中…</div>
   </main>
+  <script src="../assets/config.js"></script>
+  <script src="./ranking.js"></script>
   <script src="./kamachari.js"></script>
 </body>
 </html>
