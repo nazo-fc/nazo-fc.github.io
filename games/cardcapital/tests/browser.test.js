@@ -53,6 +53,7 @@ const mine = (p) => p.waitForFunction(() => CAPITAL.G.phase !== 'CARD_PLAY' || C
       await p.click('[data-do=next]'); await mine(p); const s = await p.evaluate(() => JSON.stringify(CAPITAL.G)); await p.reload(); await p.click('[data-do=continue]'); ok('S01 対戦の途中から続けられる', s === await p.evaluate(() => JSON.stringify(CAPITAL.G)));
       await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('cardCapital.save')); g.players[0].cash += 99999; localStorage.setItem('cardCapital.save', JSON.stringify(g)); }); await p.reload();
       ok('S02 破損を知らせ、1つ前から戻せる', (await p.textContent('#app')).includes('壊れて') && await p.isVisible('[data-do=restore]')); await shot(p, 'broken'); await p.click('[data-do=restore]'); ok('復元後に続けられる', ['ROUND_START', 'CARD_PLAY'].includes(await now(p)));
+      await p.click('[data-do=menu]'); await p.click('dialog [data-do=title]'); // ゲームを止める。動いたままだと、CPUの番が壊した保存を上書きする
       await p.evaluate(() => { localStorage.setItem('cardCapital.save', '{こわれた'); localStorage.setItem('cardCapital.save.old', 'x'); localStorage.setItem('cardCapital', '{"speed":"x","volume":9,"hints":null}'); }); await p.reload(); ok('全部壊れても始められる', (await p.textContent('#app')).includes('見つかりません')); await begin(p);
       const q = await open({}, null, () => Object.defineProperty(window, 'localStorage', { get(){ throw new DOMException('no', 'SecurityError'); } })); await begin(q); await q.click('[data-do=next]'); ok('保存できなくても遊べて、知らせる', (await q.textContent('#app')).includes('保存できません'));
     },
