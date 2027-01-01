@@ -1,4 +1,4 @@
-/* IRON HARBOR のルールとCPU。画面には触らない。
+/* ヒゲ提督 のルールとCPU。画面には触らない。
    状態 G は JSON にそのまま書ける。変更は apply(G, 命令) だけで行い、だめな命令は G を変えずに { error } を返す。
    乱数は G.rng だけに残り、予測（preview）や画面の操作では進まない */
 const HarborCore = (() => {

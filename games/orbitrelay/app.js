@@ -1,4 +1,4 @@
-/* ORBIT RELAY の画面側 */
+/* 出稼ぎ宇宙人 の画面側 */
 (() => {
   const O = OrbitCore, C = O.CONFIG, $ = (id) => document.getElementById(id);
   const query = new URLSearchParams(location.search), DEBUG = query.has('debug');
@@ -9,7 +9,7 @@
   let trail = [], pops = [], glow = 0, hurt = 0, full = 0;
 
   const kit = Kit({
-    ranking: 'orbitrelay', key: 'orbitRelay', title: ['ORBIT', 'RELAY'], billing: '～宇宙人、地球へ出稼ぎ～', hero: ['ufo', 5], lead: '2つの軌道を切り替えて、人工衛星を直しまくれ',
+    ranking: 'orbitrelay', key: 'orbitRelay', title: '出稼ぎ宇宙人', billing: '～故郷の星に仕送りだ～', hero: ['ufo', 5], lead: '2つの軌道を切り替えて、人工衛星を直しまくれ',
     help: [
       '円盤は勝手に回る。<b>下の大きなボタンかSpaceで、内と外の軌道を切り替える。</b>',
       '<b>金色の人工衛星</b>を取ると得点とゲージ。続けて取ると倍率が上がる。6秒空くと切れる。旗つきは2倍。',

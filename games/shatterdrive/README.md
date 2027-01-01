@@ -1,4 +1,6 @@
-# SHATTER DRIVE
+# 街ごと解体屋
+
+（元の名前は SHATTER DRIVE）
 
 鉄球で街を壊す、能力カード付きのブロック崩し。全10面、ボス2体。`index.html` を開けば遊べる。
 

@@ -1,4 +1,4 @@
-/* IRON HARBOR の数値。ルールは core.js、地図は maps.js */
+/* ヒゲ提督 の数値。ルールは core.js、地図は maps.js */
 const HarborData = {
   schemaVersion: 1,
   // cost は P歩兵 V車両 A航空 N艦艇 の移動コスト（0 は進入不可）。def は地上部隊の防御ボーナス(%)

@@ -1,4 +1,6 @@
-# SIGNAL SHIFT
+# ビリビリ畳
+
+（元の名前は SIGNAL SHIFT）
 
 5×3マスの床で、光った場所を避けながらデータを拾うゲーム。`index.html` を開けば遊べる。
 

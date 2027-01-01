@@ -1,4 +1,4 @@
-/* SKY PARCEL の中身。毎秒60回の固定きざみ。生成側の検証と本番で同じ fly() を使う。 */
+/* 空飛ぶおばちゃん の中身。毎秒60回の固定きざみ。生成側の検証と本番で同じ fly() を使う。 */
 const SkyCore = (() => {
   const Random = typeof NazoRandom !== 'undefined' ? NazoRandom : require('../common/random.js');
   const HZ = 60;

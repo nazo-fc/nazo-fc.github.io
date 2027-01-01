@@ -1,4 +1,4 @@
-/* IRON HARBOR の画面側。盤面を描き、操作を命令にして core.js に渡す */
+/* ヒゲ提督 の画面側。盤面を描き、操作を命令にして core.js に渡す */
 (() => {
   const K = HarborCore, D = K.D, Art = HarborArt, $ = (q) => document.querySelector(q), app = $('#app'), ranking = $('#ranking'), dialog = $('#dialog');
   const { TW, TH, ROW, half } = Art, params = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -224,7 +224,7 @@
   let quiet = 0; function say(t){ notice = t; clearTimeout(quiet); quiet = setTimeout(() => { notice = ''; const e = $('.tick'); if(e) e.textContent = ''; }, 2600); const e = $('.tick'); if(e) e.textContent = t; }
 
   /* ---------- ほかの画面 ---------- */
-  const logo = '<h1 class="logo">IRON HARBOR</h1>';
+  const logo = '<h1 class="logo">ヒゲ提督</h1>';
   function title(){
     const s = load(AUTO); app.className = 'page title';
     app.innerHTML = `${icon(Art.admiral, 3, 'hero')}<div>${logo}<p>〜ヒゲ提督、港を買い占める〜</p></div>${s.state === 'broken' ? '<p class="sheet">自動保存のデータが壊れていて読めません。新しく始めるか、手動保存から選んでください。</p>' : ''}<div class="row mid">${s.state === 'ok' ? btn('resume', `続きから（${K.MAPS.find((m) => m.id === s.g.mapId).name} R${s.g.round}）`, '', 'main') : ''}${btn('setup', '作戦を選ぶ', '', s.state === 'ok' ? '' : 'main')}${btn('slots', 'ロード')}</div><div class="row mid">${btn('help', '遊びかた')}${btn('config', '設定')}${btn('rank', '歴代トップ10')}<a class="link" href="../../game.html">ゲーセンへ</a></div>`;

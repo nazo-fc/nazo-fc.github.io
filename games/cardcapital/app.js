@@ -1,4 +1,4 @@
-/* CARD & CAPITAL の画面側。状態を表示して、操作を core.js に渡すだけ */
+/* 成金大富豪 の画面側。状態を表示して、操作を core.js に渡すだけ */
 (() => {
   const K = CapitalCore, R = K.RULES, $ = (q) => document.querySelector(q), app = $('#app'), ranking = $('#ranking'), dialog = $('#dialog');
   const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -92,7 +92,7 @@
   const views = {
     title(){
       const now = load(SAVE), old = load(OLD);
-      return `<div class="title"><div>${Retro.image('narikin', 4)}<h1 class="logo">CARD &amp; CAPITAL</h1><p>～めざせ成金！ 札束まみれの12期～</p><p>大富豪で稼いで、契約に投資しろ</p></div>
+      return `<div class="title"><div>${Retro.image('narikin', 4)}<h1 class="logo">成金大富豪</h1><p>～めざせ成金！ 札束まみれの12期～</p><p>大富豪で稼いで、契約に投資しろ</p></div>
         ${prefs.seasons ? `<p class="dim">${prefs.seasons}シーズン中 優勝${prefs.wins}回　最高資産 ${cr(prefs.best)}</p>` : ''}
         ${now.state === 'broken' ? `<div class="sheet"><p class="down">保存データが壊れていて、続きを読めません。</p>${old.state === 'ok' ? `<div class="row"><button type="button" data-do="restore">1つ前の保存（第${old.g.round}期）から続ける</button></div>` : '<p>1つ前の保存も見つかりませんでした。</p>'}</div>` : ''}
         <div class="row">${now.state === 'ok' ? `<button type="button" class="main" data-do="continue">続きから（第${now.g.round}期）</button><button type="button" data-do="setup">新しく始める</button>` : '<button type="button" class="main" data-do="setup">新しく始める</button>'}</div>

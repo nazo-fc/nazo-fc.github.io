@@ -1,4 +1,4 @@
-/* IRON HARBOR のドット絵。ヘックス1枚は 24×28 ドット、次の列は 24 右、次の行は 21 下で 12 ずれる */
+/* ヒゲ提督 のドット絵。ヘックス1枚は 24×28 ドット、次の列は 24 右、次の行は 21 下で 12 ずれる */
 const HarborArt = (() => {
   const INK = Retro.INK, TW = 24, TH = 28, ROW = 21, half = (y) => y < 7 ? Math.round(12 * (y + 0.5) / 7) : y < 21 ? 12 : 12 - Math.round(12 * (y - 21 + 0.5) / 7);
   const shade = { plain: ['#8fd05a', '#84c452'], road: ['#8fd05a', '#84c452'], forest: ['#6fb848', '#65ac40'], hill: ['#c8b45a', '#bca84e'], swamp: ['#7fa070', '#74946a'], mount: ['#a89878', '#9c8c6c'], bridge: ['#58b8e8', '#4cacdc'], coast: ['#68c8f0', '#5cbce4'], ocean: ['#2f7fd0', '#2874c4'], harbor: ['#58b8e8', '#4cacdc'] };

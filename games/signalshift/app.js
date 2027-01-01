@@ -1,4 +1,4 @@
-/* SIGNAL SHIFT の画面側 */
+/* ビリビリ畳 の画面側 */
 (() => {
   const S = SignalCore, $ = (id) => document.getElementById(id);
   const query = new URLSearchParams(location.search), DEBUG = query.has('debug');
@@ -13,7 +13,7 @@
   const place = (e, x, y) => { e.style.transform = `translate(calc(var(--cell) * ${x}), calc(var(--cell) * ${y}))`; };
 
   const kit = Kit({
-    ranking: 'signalshift', key: 'signalShift', title: ['SIGNAL', 'SHIFT'], billing: '～おっちゃん、感電寸前～', hero: ['occhan', 4], lead: 'ビリビリくる畳を見抜いて、となりへ逃げろ',
+    ranking: 'signalshift', key: 'signalShift', title: 'ビリビリ畳', billing: '～おっちゃん、感電寸前～', hero: ['occhan', 4], lead: 'ビリビリくる畳を見抜いて、となりへ逃げろ',
     help: [
       '方向ボタンか矢印キー（WASDも可）で、上下左右に1マス動く。',
       '<b>！と斜線の畳</b>は、ゲージが尽きた瞬間に放電する。その瞬間に乗っていると耐久が1減り、3回で終わり。',

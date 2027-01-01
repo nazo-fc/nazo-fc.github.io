@@ -1,4 +1,4 @@
-/* SIGNAL SHIFT の中身。時刻(ms)の順に出来事を処理するので、表示の速さで結果が変わらない。 */
+/* ビリビリ畳 の中身。時刻(ms)の順に出来事を処理するので、表示の速さで結果が変わらない。 */
 const SignalCore = (() => {
   const Random = typeof NazoRandom !== 'undefined' ? NazoRandom : require('../common/random.js');
   const COLS = 5, ROWS = 3, CELLS = COLS * ROWS;

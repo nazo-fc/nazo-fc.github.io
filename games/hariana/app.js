@@ -12,7 +12,7 @@
   });
   const stage = KitStage($('stage'), C.width, C.height, 1.5), g = stage.g, T = stage.t; let sim = K.createSim(1), owed = 0, speed = 1, clock = 0, pops = [], held = false, auto = false, until = Infinity;
   const kit = Kit({
-    ranking: 'hariana', key: 'hariana', title: ['針穴通し', ''], billing: '～ばあちゃんの内職、終わらない～', hero: ['baachan', 4], lead: '長押しで上がる。はなすと下がる。それだけ', quick: true,
+    ranking: 'hariana', key: 'hariana', title: '針穴通し', billing: '～ばあちゃんの内職、終わらない～', hero: ['baachan', 4], lead: '長押しで上がる。はなすと下がる。それだけ', quick: true,
     help: ['画面かSpaceを<b>押しているあいだ糸が上がり、はなすと下がる</b>。', '赤い糸の先を、<b>針の穴</b>に通していく。1本10点。', '<b>穴のまん中</b>を通すと20点。続けるほど点が増える。', 'だんだん速く、穴は小さくなる。', '穴を外す、天井やたたみに触れる。<b>1回の失敗で終わり</b>。'],
     best: (d) => `自己ベスト ${d.best.score}（${d.best.passed}本）`, defaults: { best: { score: 0, passed: 0 }, stats: { runs: 0 }, settings: {} }, flags: [],
     sounds: { pass: (t, n) => { const f = 620 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12); t(f, f, 0.07, 'square', 0.18); }, center: (t, n) => { const f = 880 * 2 ** (Math.min(n || 1, 12) / 12); t(f, f, 0.06, 'square', 0.2); t(f * 1.5, f * 1.5, 0.12, 'triangle', 0.3, 0.06); }, ten: (t) => [784, 988, 1175, 1568].forEach((f, i) => t(f, f, 0.08, 'square', 0.16, 0.1 + i * 0.06)), over: (t) => { t(500, 90, 0.35, 'square', 0.25); t(120, 50, 0.3, 'triangle', 0.4, 0.1); }, record: (t) => [784, 988, 1175].forEach((f, i) => t(f, f, 0.15, 'triangle', 0.3, i * 0.1)), count: (t) => t(440, 440, 0.06, 'triangle') },

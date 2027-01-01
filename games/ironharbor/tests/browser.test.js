@@ -10,7 +10,7 @@ let ng = 0; const ok = (name, v, more = '') => { if(!v) ng++; console.log(v ? 'o
   const begin = async (p, map = 'A', level = 'normal') => { await click(p, 'setup'); await p.locator(`[name=map][value=${map}]`).check(); await p.locator(`[name=level][value=${level}]`).check(); await click(p, 'start'); if(await p.locator('dialog[open]').count()) await click(p, 'close'); };
 
   const jobs = [async () => { // PC: 一通りの操作
-    const p = await page(1280, 800); ok('題字', await p.locator('.logo').innerText() === 'IRON HARBOR'); await click(p, 'setup'); await click(p, 'start'); ok('最初に遊びかたが開く', await p.locator('dialog[open] h2').innerText() === '遊びかた'); await click(p, 'close');
+    const p = await page(1280, 800); ok('題字', await p.locator('.logo').innerText() === 'ヒゲ提督'); await click(p, 'setup'); await click(p, 'start'); ok('最初に遊びかたが開く', await p.locator('dialog[open] h2').innerText() === '遊びかた'); await click(p, 'close');
     let g = await G(p); const arm = g.units.find((u) => u.side === 0 && u.type === 'ARM'); await tap(p, arm.q, arm.r); ok('部隊の情報', (await p.locator('.panel').innerText()).includes('装甲車')); await tap(p, arm.q + 1, arm.r); g = await G(p); ok('移動', g.units.find((u) => u.id === arm.id).q === arm.q + 1);
     await click(p, 'undo'); g = await G(p); ok('移動を戻す', g.units.find((u) => u.id === arm.id).q === arm.q && !g.units.find((u) => u.id === arm.id).moved);
     await p.keyboard.press('Escape'); await tap(p, 3, 2); await p.locator('[data-do=askmake][data-v=INF]').click(); ok('生産の確認', (await p.locator('.panel').innerText()).includes('生産の確認')); await click(p, 'make'); g = await G(p); ok('生産', g.units.length === 9 && g.sides[0].credits === 1800 + 450 - 450);

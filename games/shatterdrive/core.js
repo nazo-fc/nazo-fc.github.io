@@ -1,4 +1,4 @@
-/* SHATTER DRIVE のルールと物理。画面には触らない。
+/* 街ごと解体屋 のルールと物理。画面には触らない。
    run（1回の挑戦。JSON にそのまま書ける）→ createStage(run) で面 W を作り、step(W, 入力) で1/120秒進む。
    同じ run と同じ入力なら必ず同じ結果。W.events は画面と音のためのお知らせで、読むだけ */
 const ShatterCore = (() => {

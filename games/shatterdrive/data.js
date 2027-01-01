@@ -1,4 +1,4 @@
-/* SHATTER DRIVE の数値。長さは論理px、時間は秒、角度は度。ルールは core.js */
+/* 街ごと解体屋 の数値。長さは論理px、時間は秒、角度は度。ルールは core.js */
 const ShatterData = {
   schemaVersion: 1, hz: 120, left: 240, right: 1040, top: 64, loss: 680,
   pad: { y: 628, w: 136, h: 18, speed: 1600, keys: 1100, maxW: 220, angle: 68, swing: 30, swingRate: 0.08 },

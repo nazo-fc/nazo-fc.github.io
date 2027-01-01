@@ -1,4 +1,4 @@
-/* SKY PARCEL の画面側 */
+/* 空飛ぶおばちゃん の画面側 */
 (() => {
   const K = SkyCore, C = K.CONFIG, $ = (id) => document.getElementById(id);
   const query = new URLSearchParams(location.search), DEBUG = query.has('debug');
@@ -7,7 +7,7 @@
   let sim = K.createSim(1), owed = 0, inputs = [], speed = 1, clock = 0, pops = [], rings = [], full = 0;
 
   const kit = Kit({
-    ranking: 'skyparcel', key: 'skyParcel', title: ['SKY', 'PARCEL'], billing: '～おばちゃん、空を飛ぶ～', hero: ['obachan', 4], lead: 'ためて、はなして、ネギの間をくぐり抜けろ',
+    ranking: 'skyparcel', key: 'skyParcel', title: '空飛ぶおばちゃん', billing: '～配達も特売も待ってくれない～', hero: ['obachan', 4], lead: 'ためて、はなして、ネギの間をくぐり抜けろ',
     help: [
       '画面かSpaceを<b>押して溜め、離すと上昇</b>。溜めるほど高く上がる。',
       '溜めている間も落ちていく。短く押すだけの方がいい場面もある。',

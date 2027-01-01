@@ -46,7 +46,7 @@ function Kit(o){
   const app = $('#app');
   const notice = '<p class="dim notice" role="status"></p>';
   const screens = {
-    title: el(`<section class="overlay"><div class="panel"><div class="keitai" aria-hidden="true"><span>▂▄▆ 圏内</span><span class="clock"></span></div>${Retro.image(...o.hero)}<h1>${o.title[0]} <span>${o.title[1]}</span></h1><p class="billing">${o.billing}</p><p>${o.lead}</p><p class="best"></p>
+    title: el(`<section class="overlay"><div class="panel"><div class="keitai" aria-hidden="true"><span>▂▄▆ 圏内</span><span class="clock"></span></div>${Retro.image(...o.hero)}<h1>${o.title}</h1><p class="billing">${o.billing}</p><p>${o.lead}</p><p class="best"></p>
       <div class="buttons"><button type="button" class="main" data-do="start">スタート</button></div>
       <div class="buttons extra"><button type="button" data-do="help">遊び方</button><button type="button" data-do="ranking">ランキング</button><button type="button" data-do="settings">設定</button><a class="link" href="../../game.html">ゲーセンへ</a></div>${notice}</div></section>`),
     help: el(`<section class="overlay"><div class="panel"><h2>遊び方</h2><ul class="help">${o.help.map((h) => `<li>${h}</li>`).join('')}</ul><div class="buttons"><button type="button" class="main" data-do="back">戻る</button></div></div></section>`),

@@ -1,4 +1,4 @@
-/* SHATTER DRIVE の画面側。入力を core.js に渡し、お知らせ（W.events）から絵と音を出す */
+/* 街ごと解体屋 の画面側。入力を core.js に渡し、お知らせ（W.events）から絵と音を出す */
 (() => {
   const K = ShatterCore, D = K.D, Art = ShatterArt, $ = (q) => document.querySelector(q), app = $('#app'), box = $('#stage'), view = $('#view'), over = $('#over'), g = view.getContext('2d'), T = over.getContext('2d');
   const query = new URLSearchParams(location.search), DEBUG = query.has('debug'), fixed = /^\d{1,9}$/.test(query.get('seed') || '') ? Number(query.get('seed')) : null, calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -7,7 +7,7 @@
 
   const notes = [0, 0, 7, 0, 3, 3, 10, 3, 5, 5, 12, 5, 3, 7, 10, 7], lead = [12, 15, 19, 15, 12, 19, 22, 19, 17, 20, 24, 20, 15, 19, 22, 24], hz = (n, base = 110) => base * 2 ** (n / 12);
   const kit = Kit({
-    ranking: 'shatterdrive', key: 'shatterDrive', title: ['SHATTER', 'DRIVE'], billing: '～解体屋、街を丸ごとぶっ壊す～', hero: ['kaitai', 4], lead: '鉄球を打ち返せ。爆弾で一気に吹き飛ばせ', quick: true, quitText: 'タイトルに戻りますか？今の面のはじめから、あとで続きを遊べます。',
+    ranking: 'shatterdrive', key: 'shatterDrive', title: '街ごと解体屋', billing: '～鉄球ひとつで、全部さら地～', hero: ['kaitai', 4], lead: '鉄球を打ち返せ。爆弾で一気に吹き飛ばせ', quick: true, quitText: 'タイトルに戻りますか？今の面のはじめから、あとで続きを遊べます。',
     help: ['<b>指で横になぞる</b>（マウス、←→キーも可）と板が動く。鉄球を落とさず、ブロックを全部壊せば次の面へ。', '板の<b>まん中</b>か<b>左右の黄色い帯</b>で返すとジャスト返球。エネルギーが大きくたまり、次の一撃が強くなる。', 'エネルギー60で<b>ドライブ</b>。3.5秒間、壊したブロックを突き抜け、まわりも巻きこむ。ボタン、Space、Shift、右クリックで発動。', '爆弾はまわりを、電波塔は近くの塔を巻きこむ。ミラーボールは子球を出す。<b>続けて壊すほど高得点</b>。', '面をクリアするたび、能力を1つ選ぶ。全10面。残機は3つ。'],
     best: (d) => d.best.score ? `自己ベスト ${d.best.score.toLocaleString('en-US')}（${d.best.won ? '全面クリア' : `${d.best.stage}面`}）` : '全10面。街をさら地にしろ',
     defaults: { best: { score: 0, stage: 0, won: false }, stats: { runs: 0, wins: 0, combo: 0, chain: 0 }, open: 1, run: null, settings: { level: 'normal', easy: false, music: true, shake: true, flash: true, line: true } },

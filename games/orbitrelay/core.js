@@ -1,4 +1,4 @@
-/* ORBIT RELAY の中身。毎秒60回の固定きざみ。時刻はすべて tick（1/60秒）で持つ。 */
+/* 出稼ぎ宇宙人 の中身。毎秒60回の固定きざみ。時刻はすべて tick（1/60秒）で持つ。 */
 const OrbitCore = (() => {
   const Random = typeof NazoRandom !== 'undefined' ? NazoRandom : require('../common/random.js');
   const HZ = 60, T = (seconds) => Math.round(seconds * HZ);
