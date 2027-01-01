@@ -10,7 +10,7 @@ NAZO.FC
 - assets/config.js   掲示板とカウンターの保存先（Firebase のプロジェクト ID）
 - assets/site.js     カウンターと掲示板の動き
 - game.html          ゲーセン（ゲームの入口。各ゲームは games/ に1つずつ置く）
-- games/pulsecourier/  PULSE COURIER（中の README.md に仕様との対応とテスト結果）
+- games/hariana/  針穴通し（元 PULSE COURIER。games/pulsecourier/ は転送だけ）
 - games/signalshift/ orbitrelay/ skyparcel/  同上
 - games/cardcapital/   同上（CARD & CAPITAL）
 - games/ironharbor/   同上（IRON HARBOR）

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>針穴通し | NAZO.FC ゲーセン</title>
+  <meta name="description" content="長押しで上がる、はなすと下がる。糸をひたすら針の穴に通す" />
+  <link rel="stylesheet" href="../common/kit.css" />
+  <link rel="stylesheet" href="../common/ranking.css" />
+  <link rel="stylesheet" href="../common/retro.css" />
+  <style>
+    :root{--bg:#4a2818; --line:#c89a68; --mark:#ffe14a; --dim:#f4dcc0; --win1:#a03048; --win2:#581428; --c1:#6a3c20; --c2:#603418}
+    #pause{position:absolute; right:calc(8 * var(--u)); top:calc(10 * var(--u)); width:max(44px, calc(48 * var(--u))); height:max(44px, calc(48 * var(--u))); padding:0}
+  </style>
+</head>
+<body>
+  <div id="app"><div class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="ゲーム画面"></canvas>
+    <button type="button" id="pause" aria-label="ポーズ">Ⅱ</button>
+  </div></div>
+  <script src="../common/retro.js"></script>
+  <script src="../common/random.js"></script>
+  <script src="../common/kit.js"></script>
+  <script src="./core.js"></script>
+  <script src="./app.js"></script>
+  <script src="../../assets/config.js"></script>
+  <script src="../ranking.js"></script>
+</body>
+</html>

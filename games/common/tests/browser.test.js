@@ -42,7 +42,7 @@ const shot = (p, label) => out && p.screenshot({ path: `${out}${name}-${label}.p
       ok('結果画面の直後の連打で再開しない', await p.evaluate(() => GAME.kit.state) === 'result' && await p.textContent('.big') === before);
       for(let i = 0; i < 10; i++){
         await p.waitForFunction(() => !document.querySelector('[data-do=retry]').disabled); await p.click('[data-do=retry]'); await state(p, 'play');
-        if(i === 0){ const s = await p.evaluate(() => [GAME.sim.hp, GAME.sim.score, GAME.sim.combo]); ok('もう一回で初期化', s[0] === 3 && s[1] < 50 && s[2] === 0, s.join()); await p.evaluate(() => { GAME.speed = 1; }); }
+        if(i === 0){ const s = await p.evaluate(() => [GAME.sim.hp, GAME.sim.score, GAME.sim.combo]); ok('もう一回で初期化', (own.hp === null || s[0] === 3) && s[1] < 50 && s[2] === 0, s.join()); await p.evaluate(() => { GAME.speed = 1; }); }
         await p.evaluate(() => GAME.kill()); await state(p, 'result');
       }
       ok('10回くり返しても動く', true); ok('ランキング以外の通信なし', !p.outside.length, p.outside.join());
