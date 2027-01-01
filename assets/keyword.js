@@ -1,4 +1,4 @@
-/* キーワードエリア: secret.js の暗号を、入力された言葉で開ける */
+/* キーワードエリアと飯川涼の日記: secret.js / ryo.js の暗号を、入力された言葉で開ける */
 (function(){
   const $ = (id) => document.getElementById(id);
   const { subtle } = crypto;
@@ -43,12 +43,12 @@
     });
   }
 
-  setup('hintForm', 'hintMessage', window.NAZO_SECRET.hint, '卒業年が違います。さては部外者だな？', (text) => {
+  if($('hintForm')) setup('hintForm', 'hintMessage', window.NAZO_SECRET.hint, '卒業年が違います。さては部外者だな？', (text) => {
     $('hintForm').hidden = true;
     $('hint').textContent = `ヒント：${text}`;
     $('hint').hidden = false;
   });
-  setup('keywordForm', 'keywordMessage', window.NAZO_SECRET.area, 'パスワードが違います。走ってこい。', (text) => {
+  setup('keywordForm', 'keywordMessage', window.NAZO_SECRET.area, $('keywordForm').dataset.wrong || 'パスワードが違います。走ってこい。', (text) => {
     $('gate').hidden = true;
     $('area').innerHTML = text;
     $('area').hidden = false;

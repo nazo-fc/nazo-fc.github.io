@@ -74,3 +74,7 @@ footer{padding:10px; text-align:center; font-size:13px; background:#ffffcc; bord
 @media (prefers-reduced-motion:reduce){
   .marquee{white-space:normal} .marquee p{padding:0 8px; animation:none} .new{animation:none}
 }
+.month{margin:10px 0} .month summary{padding:8px; font-weight:bold; cursor:pointer; background:#ccccff; border:2px outset #ccccff}
+.nikki{margin:12px 0; padding:0 12px 8px; background:#fffff4; border:1px solid #9999cc}
+.nikki h3{margin:0 -12px 10px; padding:6px 12px; font-size:14px; font-weight:normal; background:#e6e6ff; border-bottom:1px dotted #6666cc} .nikki h3 strong{font-size:16px; color:#cc0066}
+.nikki p{margin:0 0 1em} .nikki .commentHead{margin:0; font-size:13px; color:#006633; border-top:1px dotted #9999cc} .comments{margin:0; padding:0; list-style:none; font-size:14px} .comments b{color:#0033cc}

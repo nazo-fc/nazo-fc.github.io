@@ -32,7 +32,7 @@
     if(isKiriban(n)){
       const link = document.createElement('a');
       link.href = `./bbs.html?kiriban=${n}`;
-      link.textContent = 'BBSに報告する（踏み逃げ禁止）';
+      link.textContent = '掲示板に報告する（踏み逃げ禁止）';
       $('kiriban').replaceChildren(`☆★ キリ番 ${n} おめでとう！！ ★☆`, document.createElement('br'), link);
       $('kiriban').hidden = false;
     }

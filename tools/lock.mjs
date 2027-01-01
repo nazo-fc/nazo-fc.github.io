@@ -1,6 +1,7 @@
 // キーワードエリアの中身を暗号化して assets/secret.js を作る。
 // パスワードと元の文章は公開リポジトリに入れないこと。
 // 使い方: PASSWORDS=a,b YEAR=xxxx HINT=ヒント node tools/lock.mjs 中身.html
+// 飯川涼の日記は: OUT=ryo PASSWORDS=a node tools/lock.mjs 中身.html （assets/ryo.js ができる）
 import { readFileSync, writeFileSync } from 'node:fs';
 const { subtle } = crypto;
 const ITERATIONS = 600000;
@@ -24,11 +25,11 @@ async function lock(text, words){
   return { salt: b64(salt), iterations: ITERATIONS, keys, body: await seal(key, new TextEncoder().encode(text)) };
 }
 
-const { PASSWORDS, YEAR, HINT } = process.env;
-if(!PASSWORDS || !YEAR || !HINT || !process.argv[2]) throw new Error('PASSWORDS, YEAR, HINT と中身のファイルが必要');
+const { PASSWORDS, YEAR, HINT, OUT = 'secret' } = process.env;
+if(!PASSWORDS || !process.argv[2] || (OUT === 'secret' && (!YEAR || !HINT))) throw new Error('PASSWORDS と中身のファイルが必要（キーワードエリアは YEAR, HINT も）');
 const secret = {
-  hint: await lock(HINT, [YEAR]),
+  ...(HINT && { hint: await lock(HINT, [YEAR]) }),
   area: await lock(readFileSync(process.argv[2], 'utf8'), PASSWORDS.split(','))
 };
-writeFileSync(new URL('../assets/secret.js', import.meta.url),
+writeFileSync(new URL(`../assets/${OUT}.js`, import.meta.url),
   `/* tools/lock.mjs が作るファイル。直接編集しない。 */\nwindow.NAZO_SECRET = ${JSON.stringify(secret, null, 1)};\n`);

@@ -20,6 +20,7 @@ NAZO.FC
 - games/common/dot.woff2  ドット文字 DotGothic16（SIL OFL。使う字だけに削ったもの。字を増やしたら tools/font.sh で作り直す）
 - games/ranking.js   歴代トップ10（どのゲームでも使える）
 - keyword.html       キーワードエリア（中身は暗号化して assets/secret.js に入れる）
+- ryo.html           飯川涼の日記（パスワード付きの小説。本文は暗号化して assets/ryo.js に入れる）
 - tools/lock.mjs     その暗号化をする道具。パスワードと元の文章はここに置かない
 - firestore.rules    Firebase に貼るルール（変更したら管理画面にも貼り直す）
 
