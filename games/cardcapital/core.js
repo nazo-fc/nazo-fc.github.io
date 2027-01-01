@@ -16,20 +16,45 @@ const CapitalCore = (() => {
     forecasts: { bull: { name: '強気', odds: { boom: 60, normal: 30, slump: 10 } }, flat: { name: '中立', odds: { boom: 25, normal: 50, slump: 25 } }, bear: { name: '弱気', odds: { boom: 10, normal: 30, slump: 60 } } },
     // 大富豪のローカルルール。on は最初から入れておくもの
     local: {
-      trade: { name: 'カード交換', on: true, text: '2期目から、前の期の4位は強い2枚を1位に、3位は強い1枚を2位に渡す。勝った方は好きなカードを同じ枚数返す' },
-      fall: { name: '都落ち', on: true, text: '前の期の1位は、ほかの人に先に上がられたら、その場で4位になる' },
-      eight: { name: '8切り', on: true, text: '8を出すと場が流れ、出した人からもう一度始まる' },
-      jack: { name: 'イレブンバック', on: true, text: 'Jを出すと、場が流れるまで強さが逆になる' },
-      five: { name: '5飛ばし', on: false, text: '5を出した枚数だけ、次の人を飛ばす' },
-      lock: { name: 'しばり', on: false, text: '場と同じマークで出すと、場が流れるまでそのマークしか出せない' }
+      revolution: { name: '革命', group: '定番', on: true, text: '同じ数字4枚以上で、その期の間ずっと強さが逆になる。もう一度起きると戻る' },
+      trade: { name: 'カード交換', group: '定番', on: true, text: '2期目から、前の期の4位は強い2枚を1位に、3位は強い1枚を2位に渡す。勝った方は好きなカードを同じ枚数返す' },
+      fall: { name: '都落ち', group: '定番', on: true, text: '前の期の1位は、ほかの人に先に上がられたら、その場で4位になる' },
+      eight: { name: '8切り', group: '定番', on: true, text: '8を出すと場が流れ、出した人からもう一度始まる' },
+      jack: { name: 'イレブンバック', group: '定番', on: true, text: 'Jを出すと、場が流れるまで強さが逆になる' },
+      joker: { name: 'ジョーカー', group: 'カードと出し方', on: false, text: '2枚入れる。1枚ならいちばん強く、同じ数字の組に混ぜると代わりになる。階段には使えない' },
+      spade: { name: 'スペ3返し', group: 'カードと出し方', on: false, text: 'ジョーカー1枚には♠3で勝てて、場が流れる（ジョーカー入りのときだけ）' },
+      run: { name: '階段', group: 'カードと出し方', on: false, text: '同じマークの続き番号3枚以上を1組で出せる。場の階段には同じ枚数の強い階段で。数字の効果は付かない' },
+      storm: { name: '砂嵐', group: 'カードと出し方', on: false, text: '3の3枚組は、どんな3枚組（階段以外）にも勝てて、場が流れる' },
+      lock: { name: 'しばり', group: 'カードと出し方', on: false, text: '場と同じマークで出すと、場が流れるまでそのマークしか出せない' },
+      step: { name: '数しば', group: 'カードと出し方', on: false, text: '場の次の数字を出すと、場が流れるまで次の数字しか出せない（階段以外）' },
+      five: { name: '5飛ばし', group: '数字の効果', on: false, text: '5を出した枚数だけ、次の人を飛ばす' },
+      seven: { name: '7渡し', group: '数字の効果', on: false, text: '7を出した枚数だけ、手札を次の人に渡す' },
+      nine: { name: '9リバース', group: '数字の効果', on: false, text: '9を出すと、順番が逆回りになる（その期の間）' },
+      ten: { name: '10捨て', group: '数字の効果', on: false, text: '10を出した枚数だけ、手札を捨てられる' },
+      queen: { name: 'Qボンバー', group: '数字の効果', on: false, text: 'Qを出して数字を1つ言うと、全員がその数字を全部捨てる' },
+      ambulance: { name: '救急車', group: '数字の効果', on: false, text: '9の2枚組で場が流れる' },
+      neck: { name: 'ろくろ首', group: '数字の効果', on: false, text: '6の2枚組で場が流れる' },
+      nana: { name: 'ナナサン革命', group: '革命と上がり', on: false, text: '7の3枚組でも革命になる' },
+      coup: { name: 'クーデター', group: '革命と上がり', on: false, text: '9の3枚組でも革命になる' },
+      omen: { name: 'オーメン', group: '革命と上がり', on: false, text: '6の3枚組で革命になり、その期はもう革命が起きない' },
+      foul: { name: '反則上がり', group: '革命と上がり', on: false, text: '2（革命中は3）・8・ジョーカーで上がると、最下位になる' }
     },
     economies: { boom: '好況', normal: '平常', slump: '不況' },
-    ai: { count: 0.44, keep: 2.94, take: -0.22, finish: 7.67, strong: 3.57, revolution: 0.69, pass: -3.59, cut: 1, easyPass: 0.1, reserve: 500, reservePenalty: 8, spread: 120, chance: { open: 0.5, above: 0.7, more: 0.1, same: 0.5, sameRich: 1, below: 0.02 }, style: { careful: 1.5, standard: 1, bold: 0.4 } }
+    ai: { count: 0.44, keep: 2.94, take: -0.22, finish: 7.67, strong: 3.57, revolution: 0.69, pass: -3.59, cut: 1, joker: 2.5, easyPass: 0.1, reserve: 500, reservePenalty: 8, spread: 120, chance: { open: 0.5, above: 0.7, more: 0.1, same: 0.5, sameRich: 1, below: 0.02 }, style: { careful: 1.5, standard: 1, bold: 0.4 } }
   });
   const R = RULES, STATES = ['boom', 'normal', 'slump'];
   const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'], SUITS = ['♣', '♦', '♥', '♠'];
+  const JOKER = 13, isJoker = (id) => id >= 52; // 52 と 53 がジョーカー
   const rankOf = (id) => Math.floor(id / 4), suitOf = (id) => id % 4;
-  const power = (rank, revolution) => revolution ? 12 - rank : rank;
+  const power = (rank, revolution) => rank === JOKER ? JOKER : revolution ? 12 - rank : rank;
+  // 組の種類。同じ数字（ジョーカー込み）なら { rank }、階段なら { rank: いちばん小さい数字, run: true }、どちらでもなければ null
+  function shape(cards){
+    const real = cards.filter((c) => !isJoker(c)).sort((a, b) => a - b);
+    if(!real.length) return { rank: JOKER, run: false };
+    if(real.every((c) => rankOf(c) === rankOf(real[0]))) return { rank: rankOf(real[0]), run: false };
+    if(real.length === cards.length && cards.length >= 3 && real.every((c, i) => c === real[0] + i * 4)) return { rank: rankOf(real[0]), run: true };
+    return null;
+  }
 
   // 用途ごとに分けた乱数。続きの位置は G に残る
   function draw(G, stream, use){ const r = new Random(G.random[stream]); const v = use(r); G.random[stream] = r.a; return v; }
@@ -37,41 +62,60 @@ const CapitalCore = (() => {
   /* ---------- 大富豪 ---------- */
   const suitsOf = (cards) => cards.map(suitOf).sort().join('');
   // 上がったか、都落ちで抜けたか
-  const isOut = (c, i) => c.finished.includes(i) || c.fallen === i;
+  const isOut = (c, i) => c.finished.includes(i) || c.fallen === i || (c.sunk || []).includes(i);
   // いま強さが逆か。革命とイレブンバックが重なると元に戻る
   const flipped = (c) => c.revolution !== !!c.back;
-  // 出せない理由。出せるなら null。revolution は「いま逆か」、lock はしばりのマーク（なければ null）
-  function refuse(hand, trick, revolution, cards, lock = null){
+  const suitOk = (cards, lock) => { const real = cards.filter((c) => !isJoker(c)).map((c) => String(suitOf(c))); return real.every((s) => lock.includes(s)) && (real.length < cards.length || suitsOf(cards) === lock); };
+  // 出せない理由。出せるなら null。revolution は「いま逆か」、lock はしばりのマーク（なければ null）、x は階段などの追加ルール
+  function refuse(hand, trick, revolution, cards, lock = null, x = {}){
     if(!cards.length) return 'カードを選んでください';
     if(new Set(cards).size !== cards.length || cards.some((c) => !hand.includes(c))) return '手札にないカードです';
-    if(cards.some((c) => rankOf(c) !== rankOf(cards[0]))) return '同じ数字だけを組にできます';
+    const s = shape(cards);
+    if(!s || (s.run && !x.run)) return x.run ? '同じ数字か、同じマークの続き番号3枚以上です' : '同じ数字だけを組にできます';
     if(!trick) return null;
     if(cards.length !== trick.length) return `場と同じ${trick.length}枚で出します`;
-    if(power(rankOf(cards[0]), revolution) <= power(rankOf(trick[0]), revolution)) return `場の${RANKS[rankOf(trick[0])]}より強い数字が必要です`;
-    if(lock && suitsOf(cards) !== lock) return `しばり中です。${[...lock].map((s) => SUITS[s]).join('')}で出します`;
+    const t = shape(trick);
+    if(t.run !== s.run) return t.run ? '場は階段です。階段で返します' : '場は同じ数字の組です。階段では返せません';
+    if(!s.run && x.storm && cards.length === 3 && s.rank === 0 && !cards.some(isJoker)) return null;
+    if(x.spade && trick.length === 1 && t.rank === JOKER && cards[0] === 3) return null;
+    if(power(s.rank, revolution) <= power(t.rank, revolution)) return `場の${t.rank === JOKER ? 'ジョーカー' : RANKS[t.rank]}より強い${s.run ? '階段' : '数字'}が必要です`;
+    if(x.chain && s.rank !== JOKER && power(s.rank, revolution) !== power(t.rank, revolution) + 1) return '数しば中です。場の次の数字だけ出せます';
+    if(lock && !suitOk(cards, lock)) return `しばり中です。${[...lock].map((s) => SUITS[s]).join('')}で出します`;
     return null;
   }
   function groups(hand){ const m = new Map(); for(const c of [...hand].sort((a, b) => a - b)) m.set(rankOf(c), [...(m.get(rankOf(c)) || []), c]); return m; }
-  function legalSets(hand, trick, revolution, lock = null){
-    const list = [];
+  function legalSets(hand, trick, revolution, lock = null, x = {}){
+    const list = [], jokers = hand.filter(isJoker), add = (set) => { if(!refuse(hand, trick, revolution, set, lock, x)) list.push(set); };
     for(let cards of groups(hand).values()){
-      if(lock) cards = cards.filter((c) => lock.includes(String(suitOf(c))));
-      for(let n = 1; n <= cards.length; n++){ const set = cards.slice(0, n); if(!refuse(hand, trick, revolution, set, lock)) list.push(set); }
+      if(lock && !isJoker(cards[0])) cards = cards.filter((c) => lock.includes(String(suitOf(c))));
+      for(let n = 1; n <= cards.length; n++) add(cards.slice(0, n));
+      if(cards.length && !isJoker(cards[0])) for(let j = 1; j <= jokers.length; j++) for(let n = 1; n <= cards.length; n++) add([...cards.slice(0, n), ...jokers.slice(0, j)]);
     }
+    if(x.spade && trick && hand.includes(3) && hand.some((c) => c < 3)) add([3]);
+    if(x.run) for(const c of hand) if(!isJoker(c)) for(let set = [c]; hand.includes(set[set.length - 1] + 4) && !isJoker(set[set.length - 1] + 4);){ set = [...set, set[set.length - 1] + 4]; if(set.length >= 3) add(set); }
     return list;
   }
+  // 追加ルールのうち、出せる組に関わるもの
+  const extras = (c, local) => ({ run: !!local.run, storm: !!local.storm, spade: !!local.spade && !!local.joker, chain: !!c.chain });
   // いまの場での「出せる組」と「出せない理由」
-  const setsFor = (G, who) => legalSets(G.players[who].hand, G.card.trick, flipped(G.card), G.card.lock);
-  const whyNot = (G, who, cards) => refuse(G.players[who].hand, G.card.trick, flipped(G.card), cards, G.card.lock);
-  const after = (i) => (i + 1) % 4;
-  function nextOf(from, ok){ for(let i = after(from), n = 0; n < 4; i = after(i), n++) if(ok(i)) return i; return null; }
+  const setsFor = (G, who) => legalSets(G.players[who].hand, G.card.trick, flipped(G.card), G.card.lock, extras(G.card, G.local || {}));
+  const whyNot = (G, who, cards) => refuse(G.players[who].hand, G.card.trick, flipped(G.card), cards, G.card.lock, extras(G.card, G.local || {}));
+  // 出せる組のどれかに入るカード（画面で薄くしないもの）
+  function usable(G, who){
+    const hand = G.players[who].hand, ok = new Set();
+    for(const set of setsFor(G, who)){ const s = shape(set); for(const c of hand) if(set.includes(c) || (!s.run && !isJoker(c) && rankOf(c) === s.rank && (!G.card.lock || G.card.lock.includes(String(suitOf(c)))))) ok.add(c); }
+    return ok;
+  }
+  // from の次から、いまの回り方で順に調べる
+  function nextOf(c, from, ok){ for(let n = 1; n <= 4; n++){ const i = (from + n * (c.dir || 1) + 8) % 4; if(ok(i)) return i; } return null; }
 
   function deal(G){
-    const deck = [...Array(52).keys()];
-    draw(G, 'deck', (r) => { for(let i = 51; i > 0; i--){ const j = r.int(0, i); [deck[i], deck[j]] = [deck[j], deck[i]]; } });
+    const size = (G.local || {}).joker ? 54 : 52, deck = [...Array(size).keys()];
+    draw(G, 'deck', (r) => { for(let i = size - 1; i > 0; i--){ const j = r.int(0, i); [deck[i], deck[j]] = [deck[j], deck[i]]; } });
     G.players.forEach((p, i) => { p.hand = deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b); });
+    for(let i = 52; i < size; i++){ const p = G.players[G.round === 1 ? i - 52 : G.players.findIndex((q) => q.rank === i - 51)]; p.hand = [...p.hand, deck[i]].sort((a, b) => a - b); } // 余りの2枚は前の期の上位へ
     const lead = G.round === 1 ? G.players.findIndex((p) => p.hand.includes(1)) : G.players.findIndex((p) => p.rank === 4); // 1 = 3♦
-    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, fallen: null, gone: [], played: [], log: [] };
+    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, chain: false, dir: 1, omen: false, ask: null, fallen: null, fouls: [], sunk: [], gone: [], played: [], log: [] };
     G.trade = [];
     if(!(G.local || {}).trade || G.round === 1){ G.phase = 'CARD_PLAY'; return; }
     // 負けた方の強いカードは自動で渡る。勝った方がCPUなら、お返しもその場で決める
@@ -97,45 +141,84 @@ const CapitalCore = (() => {
     const why = refuseGift(G, who, cards); if(why) return why;
     const t = G.trade.find((e) => e.winner === who); t.back = [...cards]; move(G, who, t.loser, t.back); return null;
   }
-  // CPUのお返し: 弱いカードから。組になっているカードと、8切りの8は残したい
+  // 手放してよい順。弱いカードから。組になっているカードと、8切りの8は残したい
+  function unwanted(hand, local){
+    const own = groups(hand), cost = (c) => rankOf(c) + (own.get(rankOf(c)).length - 1) * 2.5 + (local.eight && RANKS[rankOf(c)] === '8' ? 5 : 0);
+    return [...hand].sort((a, b) => cost(a) - cost(b) || a - b);
+  }
   function chooseGift(G, who){
-    const hand = G.players[who].hand, own = groups(hand), cost = (c) => rankOf(c) + (own.get(rankOf(c)).length - 1) * 2.5 + (G.local.eight && RANKS[rankOf(c)] === '8' ? 5 : 0);
-    return [...hand].sort((a, b) => cost(a) - cost(b) || a - b).slice(0, G.trade.find((e) => e.winner === who).count);
+    return unwanted(G.players[who].hand, G.local).slice(0, G.trade.find((e) => e.winner === who).count);
   }
   function moveOn(G, skip = 0, cut = false){
-    const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !isOut(c, i));
+    const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n * (c.dir || 1) + 4) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !isOut(c, i));
     if(!cut && waiting.length > skip){ c.turn = waiting[skip]; return; }
     // 場が流れる
-    const lead = c.finished.includes(c.last) ? nextOf(c.last, (i) => !isOut(c, i)) : c.last;
-    c.trick = null; c.last = null; c.passed = []; c.back = false; c.lock = null; c.turn = lead; c.log.push({ clear: true, lead });
+    const lead = isOut(c, c.last) ? nextOf(c, c.last, (i) => !isOut(c, i)) : c.last;
+    c.trick = null; c.last = null; c.passed = []; c.back = false; c.lock = null; c.chain = false; c.turn = lead; c.log.push({ clear: true, lead });
   }
   function play(G, who, cards){
     const c = G.card;
-    if(G.phase !== 'CARD_PLAY' || c.turn !== who) return '今は出せません';
-    const p = G.players[who], why = whyNot(G, who, cards), local = G.local || {}, rank = RANKS[rankOf(cards[0])];
-    if(why) return why;
+    if(G.phase !== 'CARD_PLAY' || c.turn !== who || c.ask) return '今は出せません';
+    const p = G.players[who], why = whyNot(G, who, cards), local = G.local || {}; if(why) return why;
+    const s = shape(cards), t = c.trick && shape(c.trick), n = cards.length, rank = s.run || s.rank === JOKER ? '' : RANKS[s.rank], is = (key, r, size) => !!local[key] && rank === r && (!size || n === size);
     p.hand = p.hand.filter((x) => !cards.includes(x));
-    const lock = !!local.lock && !!c.trick && !c.lock && suitsOf(c.trick) === suitsOf(cards), cut = !!local.eight && rank === '8', back = !!local.jack && rank === 'J', skip = local.five && rank === '5' ? cards.length : 0;
+    const plain = !cards.some(isJoker), lock = !!local.lock && !!c.trick && !c.lock && plain && !c.trick.some(isJoker) && suitsOf(c.trick) === suitsOf(cards);
+    const chain = !!local.step && !!t && !c.chain && !s.run && s.rank !== JOKER && t.rank !== JOKER && power(s.rank, flipped(c)) === power(t.rank, flipped(c)) + 1;
+    const spade = !!t && t.rank === JOKER && n === 1 && cards[0] === 3 && !!local.spade, storm = is('storm', '3', 3) && plain;
+    const by = is('eight', '8') ? 'eight' : is('ambulance', '9', 2) ? 'ambulance' : is('neck', '6', 2) ? 'neck' : storm ? 'storm' : spade ? 'spade' : null, cut = !!by;
+    const back = is('jack', 'J'), skip = is('five', '5') ? n : 0, turned = is('nine', '9'), omen = is('omen', '6', 3);
+    const revolution = !c.omen && ((local.revolution !== false && n >= 4) || is('nana', '7', 3) || is('coup', '9', 3) || omen);
     if(lock) c.lock = suitsOf(cards);
+    if(chain) c.chain = true;
     if(back) c.back = !c.back;
+    if(turned) c.dir = -(c.dir || 1);
     c.trick = [...cards]; c.last = who; c.played.push(...cards);
-    if(cards.length === 4) c.revolution = !c.revolution;
-    c.log.push({ who, cards: [...cards], revolution: cards.length === 4, cut, back, lock, skip });
-    if(!p.hand.length){
-      c.finished.push(who);
-      const king = G.round > 1 ? G.players.findIndex((x) => x.rank === 1) : -1; // rank はまだ前の期の順位
-      if(local.fall && c.finished.length === 1 && king >= 0 && king !== who){ // 残した手札は伏せたまま抜く（CPUにも見せない）
-        c.fallen = king; c.gone = G.players[king].hand; G.players[king].hand = []; c.log[c.log.length - 1].fall = king;
-      }
-    }
-    const rest = [0, 1, 2, 3].filter((i) => !isOut(c, i));
-    if(rest.length === 1){ c.finished.push(rest[0]); if(c.finished.length === 3) c.finished.push(c.fallen); settleCards(G); }
-    else moveOn(G, skip, cut);
+    if(revolution) c.revolution = !c.revolution;
+    if(omen) c.omen = true;
+    c.log.push({ who, cards: [...cards], revolution, cut, back, lock, skip, by, chain, turned, omen: omen && revolution });
+    const kind = is('seven', '7') ? 'give' : is('ten', '10') ? 'drop' : is('queen', 'Q') ? 'bomb' : null;
+    if(!p.hand.length) goOut(G, who, !!local.foul && cards.some((x) => isJoker(x) || RANKS[rankOf(x)] === '8' || RANKS[rankOf(x)] === (c.revolution ? '3' : '2')));
+    else if(kind) c.ask = { who, kind, count: kind === 'bomb' ? 1 : Math.min(n, p.hand.length), skip, cut };
+    if(!c.ask) advance(G, skip, cut);
     return null;
+  }
+  // 7渡し・10捨て・Qボンバーの続き。value は渡す（捨てる）カードの配列か、Qボンバーの数字（RANKS の番号）
+  function refuseChoice(G, who, value){
+    const a = G.card && G.card.ask;
+    if(G.phase !== 'CARD_PLAY' || !a || a.who !== who) return '今は選べません';
+    if(a.kind === 'bomb') return Number.isInteger(value) && value >= 0 && value < 13 ? null : '数字を1つ選んでください';
+    if(!Array.isArray(value) || new Set(value).size !== value.length || value.some((c) => !G.players[who].hand.includes(c))) return '手札にないカードです';
+    return value.length === a.count ? null : `カードを${a.count}枚選んでください`;
+  }
+  function choose(G, who, value){
+    const why = refuseChoice(G, who, value); if(why) return why;
+    const c = G.card, a = c.ask, l = c.log[c.log.length - 1]; c.ask = null;
+    if(a.kind === 'give'){ const to = nextOf(c, who, (i) => i !== who && !isOut(c, i)); move(G, who, to, value); l.gave = { to, count: value.length, cards: [...value] }; }
+    else if(a.kind === 'drop'){ G.players[who].hand = G.players[who].hand.filter((x) => !value.includes(x)); c.played.push(...value); l.dropped = [...value]; }
+    else{ l.bomb = value; l.hit = [0, 1, 2, 3].map((i) => { const hit = G.players[i].hand.filter((x) => rankOf(x) === value && !isJoker(x)); G.players[i].hand = G.players[i].hand.filter((x) => !hit.includes(x)); c.played.push(...hit); return hit.length; }); }
+    for(let n = 0; n < 4; n++){ const i = (who + n * (c.dir || 1) + 4) % 4; if(!isOut(c, i) && !G.players[i].hand.length) goOut(G, i); } // 一度に上がったら、出した人から順に
+    advance(G, a.skip, a.cut); return null;
+  }
+  // 上がり。反則なら下から埋まる。都落ちは、最初の人が正しく上がったときに起きる
+  function goOut(G, who, foul = false){
+    upgrade(G); const c = G.card, l = c.log[c.log.length - 1];
+    if(foul){ c.sunk.push(who); c.fouls.push(who); l.foul = true; return; }
+    c.finished.push(who);
+    const king = G.round > 1 ? G.players.findIndex((x) => x.rank === 1) : -1; // rank はまだ前の期の順位
+    if((G.local || {}).fall && c.finished.length === 1 && king >= 0 && king !== who && !isOut(c, king)){ // 残した手札は伏せたまま抜く（CPUにも見せない）
+      c.fallen = king; c.sunk.push(king); c.gone = G.players[king].hand; G.players[king].hand = []; l.fall = king;
+    }
+  }
+  // 前の版で保存した勝負には、あとから増えた項目がない
+  const upgrade = (G) => { const c = G.card; c.fouls = c.fouls || []; c.sunk = c.sunk || (c.fallen === null || c.fallen === undefined ? [] : [c.fallen]); };
+  function advance(G, skip, cut){
+    upgrade(G); const c = G.card, rest = [0, 1, 2, 3].filter((i) => !isOut(c, i));
+    if(rest.length > 1) return moveOn(G, skip, cut);
+    c.finished = [...c.finished, ...rest, ...[...c.sunk].reverse()]; settleCards(G);
   }
   function pass(G, who){
     const c = G.card;
-    if(G.phase !== 'CARD_PLAY' || c.turn !== who) return '今はパスできません';
+    if(G.phase !== 'CARD_PLAY' || c.turn !== who || c.ask) return '今はパスできません';
     if(!c.trick) return '場が空のときはパスできません';
     c.passed.push(who); c.log.push({ who, pass: true }); moveOn(G);
     return null;
@@ -267,25 +350,31 @@ const CapitalCore = (() => {
      CPUに渡すのは下の「見えているもの」だけ。他人の手札、先の乱数、人の未確定の入札は入れない。 */
   function cardView(G, who){
     const c = G.card;
-    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, back: !!c.back, lock: c.lock || null, local: { ...G.local }, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !isOut(c, i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
+    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, back: !!c.back, lock: c.lock || null, omen: !!c.omen, extra: extras(c, G.local || {}), local: { ...G.local }, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !isOut(c, i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
   }
   function chooseCards(view, r){
-    const { hand, trick, revolution, local } = view, now = flipped(view), sets = legalSets(hand, trick, now, view.lock), W = R.ai;
+    const { hand, trick, revolution, local } = view, now = flipped(view), sets = legalSets(hand, trick, now, view.lock, view.extra), W = R.ai;
     if(!sets.length) return null;
     if(view.difficulty === 'easy'){
       if(trick && r.next() < W.easyPass) return null;
-      const low = (s) => power(rankOf(s[0]), now);
+      const low = (s) => power(shape(s).rank, now) + (s.some(isJoker) ? 13 : 0);
       return sets.sort((a, b) => trick ? low(a) - low(b) : b.length - a.length || low(a) - low(b))[0];
     }
-    const left = Array(13).fill(4); for(const c of [...view.played, ...hand]) left[rankOf(c)]--; // 他の3人が持つ枚数
+    const left = [...Array(13).fill(4), local.joker ? 2 : 0]; for(const c of [...view.played, ...hand]) left[rankOf(c)]--; // 他の3人が持つ枚数
     const own = groups(hand), strength = (cards, rev) => cards.length ? cards.reduce((s, c) => s + power(rankOf(c), rev), 0) / cards.length / 12 : 0;
     let best = trick ? { value: W.pass, set: null } : { value: -Infinity, set: null };
     for(const set of sets){
-      const rank = rankOf(set[0]), n = set.length, rev = n === 4 ? !revolution : revolution, cut = local.eight && RANKS[rank] === '8', turned = rev !== (view.back !== !!(local.jack && RANKS[rank] === 'J')), rest = hand.filter((c) => !set.includes(c));
-      const above = cut ? 0 : left.filter((k, i) => k >= n && power(i, turned) > power(rank, turned)).length;
-      const kinds = groups(rest).size, str = power(rank, revolution) / 12;
-      const value = n * W.count + (own.get(rank).length === n ? W.keep : 0) + W.take / (1 + above) + W.finish * (kinds === 0 ? 1 : kinds === 1 ? 0.6 : kinds === 2 ? 0.3 : 0)
-        + (cut ? W.cut : 0) - W.strong * str * (kinds <= 1 ? 0 : 1) + (n === 4 ? W.revolution * (strength(rest, rev) - strength(rest, revolution)) : 0);
+      const { rank, run } = shape(set), n = set.length, name = run ? '' : RANKS[rank], jokers = rank === JOKER ? 0 : set.filter(isJoker).length, real = n - jokers;
+      const turns = !view.omen && ((local.revolution !== false && n >= 4) || (n === 3 && ((local.nana && name === '7') || (local.coup && name === '9') || (local.omen && name === '6'))));
+      const rev = turns ? !revolution : revolution, rest = hand.filter((c) => !set.includes(c));
+      const cut = (local.eight && name === '8') || (n === 2 && ((local.ambulance && name === '9') || (local.neck && name === '6'))) || (local.storm && name === '3' && n === 3 && !jokers) || (view.extra.spade && trick && isJoker(trick[0]) && set[0] === 3);
+      const turned = rev !== (view.back !== !!(local.jack && name === 'J'));
+      const above = cut ? 0 : run ? 1 : left.filter((k, i) => k >= n && power(i, turned) > power(rank, turned)).length;
+      const shed = (local.seven && name === '7') || (local.ten && name === '10') ? Math.min(n, rest.length) : local.queen && name === 'Q' && rest.length ? 1 : 0; // 続けて手放せる枚数
+      const foul = local.foul && !rest.length && set.some((c) => isJoker(c) || RANKS[rankOf(c)] === '8' || RANKS[rankOf(c)] === (rev ? '3' : '2'));
+      const kinds = groups(rest).size, str = run ? 0.3 : power(rank, revolution) / 12;
+      const value = (n + shed) * W.count + (run || own.get(rank).length === real ? W.keep : 0) + W.take / (1 + above) + W.finish * (kinds === 0 ? 1 : kinds === 1 ? 0.6 : kinds === 2 ? 0.3 : 0)
+        + (cut ? W.cut : 0) - W.strong * str * (kinds <= 1 ? 0 : 1) + (turns ? W.revolution * (strength(rest, rev) - strength(rest, revolution)) : 0) - (kinds > 1 ? jokers * W.joker : 0) - (foul ? 100 : 0);
       if(value > best.value + 1e-9 || (Math.abs(value - best.value) <= 1e-9 && r.next() < 0.5)) best = { value, set };
     }
     return best.set;
@@ -324,7 +413,9 @@ const CapitalCore = (() => {
   }
   function cpuTurn(G){ // 手番がCPUなら1手進める
     if(G.phase !== 'CARD_PLAY' || !G.players[G.card.turn].cpu) return false;
-    const who = G.card.turn, cards = draw(G, 'cpu', (r) => chooseCards(cardView(G, who), r));
+    const who = G.card.turn, ask = G.card.ask;
+    if(ask){ const list = unwanted(G.players[who].hand, G.local); choose(G, who, ask.kind === 'bomb' ? Math.min(12, rankOf(list[0])) : list.slice(0, ask.count)); return true; }
+    const cards = draw(G, 'cpu', (r) => chooseCards(cardView(G, who), r));
     if(cards) play(G, who, cards); else pass(G, who);
     return true;
   }
@@ -343,14 +434,16 @@ const CapitalCore = (() => {
       }
       if(G.card){
         const all = [...G.players.flatMap((p) => p.hand), ...G.card.played, ...(G.card.gone || [])];
-        if(all.length !== 52 || new Set(all).size !== 52 || all.some((c) => !Number.isInteger(c) || c < 0 || c > 51)) return 'カードが正しくありません';
+        const size = (G.local || {}).joker ? 54 : 52;
+        if(all.length !== size || new Set(all).size !== size || all.some((c) => !Number.isInteger(c) || c < 0 || c >= size)) return 'カードが正しくありません';
         if(G.phase === 'CARD_PLAY' && !G.players[G.card.turn].hand.length) return '手番が正しくありません';
+        if(G.card.ask && (G.card.ask.who !== G.card.turn || !['give', 'drop', 'bomb'].includes(G.card.ask.kind))) return '選択の途中が正しくありません';
       }
       if(G.phase === 'CARD_TRADE' && !(Array.isArray(G.trade) && G.trade.length === 2 && G.card && G.trade.every((t) => t.gift.length === t.count && (!t.back || t.back.length === t.count)))) return 'カード交換が正しくありません';
       if(['MARKET_SELECT', 'MARKET_RESULT'].includes(G.phase) && (!R.forecasts[G.forecast] || !G.offers.every((d) => R.contracts[d]) || G.orders.length !== 4)) return '市場が正しくありません';
       return null;
     }catch{ return '中身が足りません'; }
   }
-  return { RULES, RANKS, SUITS, rankOf, suitOf, power, refuse, groups, legalSets, flipped, setsFor, whyNot, refuseGift, giveBack, chooseGift, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
+  return { RULES, RANKS, SUITS, rankOf, suitOf, power, JOKER, isJoker, shape, refuse, groups, legalSets, flipped, usable, setsFor, refuseChoice, choose, unwanted, whyNot, refuseGift, giveBack, chooseGift, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
 })();
 if(typeof module !== 'undefined') module.exports = CapitalCore;
