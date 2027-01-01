@@ -60,7 +60,7 @@
   const warn = () => works ? '' : '<p class="down" role="status">このブラウザでは保存できません。閉じると続きから遊べません。</p>';
   const go = (text, extra = '') => `<div class="dock row end">${extra}<button type="button" class="main" data-do="next">${text}</button></div>`;
   const holdings = (p) => p.contracts.length ? p.contracts.map((c) => `${R.contracts[c.def].name}（あと${c.left}期）`).join('、') : 'なし';
-  const rule = `<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li>${Object.values(R.local).map((v) => `<li><b>${v.name}</b>：${v.text}。</li>`).join('')}<li>8切りなど4つのローカルルールは、シーズンを始めるときに入れるか選べる。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>`;
+  const rule = `<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li>${Object.values(R.local).map((v) => `<li><b>${v.name}</b>：${v.text}。</li>`).join('')}<li>カード交換や8切りなどのローカルルールは、シーズンを始めるときに入れるか選べる。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>`;
 
   const faces = ['jibun', 'banto', 'shacho', 'madam'];
   // 直前の1手で起きたことを大きく出す。同じ手では一度だけ
@@ -98,6 +98,17 @@
       const mine = G.report.filter((r) => r.who === 0), rest = [1, 2, 3].map((i) => [i, G.report.filter((r) => r.who === i).reduce((s, r) => s + r.income + r.back, 0)]);
       return `${bar()}<div class="sheet"><h2>第${G.round}期　景気は「${R.economies[G.economy]}」</h2>${G.round === 1 ? '<p>まずは大富豪。順位に応じた報酬が、投資の元手になります。</p>' : `<p class="dim">前期の予報は「${R.forecasts[G.forecast].name}」でした。</p>`}</div>
         ${G.round > 1 ? `<div class="sheet"><h3>あなたの契約</h3>${mine.length ? `<div class="scroll"><table><tr><th>契約</th><th>収益</th><th>満期返戻</th><th>残り</th></tr>${mine.map((r) => `<tr><td>${R.contracts[r.def].name}</td><td>${signed(r.income)}</td><td>${r.back ? signed(r.back) : '—'}</td><td>${r.left ? `${r.left}期` : `満期（通算 ${signed(r.profit)}）`}</td></tr>`).join('')}</table></div>` : '<p>なし</p>'}<p class="dim">CPUの受け取り　${rest.map(([i, v]) => `${nameOf(i)} ${cr(v)}`).join('　')}</p></div>` : ''}${go('カードを配る')}`;
+    },
+    CARD_TRADE(){
+      const t = G.trade.find((e) => e.winner === 0 || e.loser === 0), other = G.trade.find((e) => e !== t), won = t.winner === 0, hand = me().hand, cpu = nameOf(won ? t.loser : t.winner);
+      const show = (list) => `<div class="cards gift">${list.map((x) => `<div class="card${red(x)}">${face(x)}</div>`).join('')}</div>`;
+      const why = won ? K.refuseGift(G, 0, picked) : null;
+      return `${bar()}<div class="sheet"><h2>カード交換　あなたは前の期${me().rank}位</h2>
+        ${won ? `<p>${cpu}（${G.players[t.loser].rank}位）から、強いカードを巻き上げた！</p>${show(t.gift)}`
+    : `<p>${cpu}（${G.players[t.winner].rank}位）に、強いカードを取られた…</p>${show(t.gift)}<p>お返しに来たのは…</p>${show(t.back)}`}
+        <p class="dim">${nameOf(other.loser)} と ${nameOf(other.winner)} も${other.count}枚ずつ交換しました。</p></div>
+        ${won ? `<div class="dock"><div class="cards hand" role="group" aria-label="手札">${hand.map((x, i) => `<button type="button" class="card${red(x)}${t.gift.includes(x) ? ' got' : ''}" data-card="${x}" aria-pressed="${picked.includes(x)}" aria-label="${label(x)}${t.gift.includes(x) ? '（もらった）' : ''}" tabindex="${i === Math.min(cursor, hand.length - 1) ? 0 : -1}">${face(x)}</button>`).join('')}</div>
+          <div class="row controls"><p class="reason" role="status"><b>お返しに、好きなカードを${t.count}枚渡す</b><br /><span class="dim">${picked.length} / ${t.count}枚を選択</span></p><button type="button" data-do="clear" ${picked.length ? '' : 'disabled'}>選択解除</button><button type="button" class="main" data-do="give" ${why ? 'disabled' : ''}>渡す</button></div></div>` : go('勝負開始')}`;
     },
     CARD_PLAY(){
       const c = G.card, hand = me().hand, mine = c.turn === 0, legal = new Set(K.setsFor(G, 0).flat().map((x) => c.lock ? x : K.rankOf(x))), upside = K.flipped(c);
@@ -154,8 +165,8 @@
     if(!same) scrollTo(0, 0);
     if(key === 'CARD_PLAY') call();
     const hand = app.querySelector('.hand'); if(hand && same) hand.scrollLeft = scroll;
-    const target = key === 'CARD_PLAY' ? (keyboard && app.querySelector('.card[tabindex="0"]')) : (at && app.querySelector(at)) || app.querySelector('.main:not(:disabled)') || app.querySelector('input:not(:disabled)');
-    if(target) target.focus({ preventScroll: same && key !== 'CARD_PLAY' });
+    const target = app.querySelector('.hand') ? (keyboard && app.querySelector('.card[tabindex="0"]')) : (at && app.querySelector(at)) || app.querySelector('.main:not(:disabled)') || app.querySelector('input:not(:disabled)');
+    if(target) target.focus({ preventScroll: same && !app.querySelector('.hand') });
   }
 
   /* ---------- 操作 ---------- */
@@ -164,6 +175,9 @@
     G = K.newGame(seed ?? Math.floor(Math.random() * 1e9), level, undefined, true, local); G.names = {}; G.ranked = seed === null && level === 'normal'; tell('gamestart'); screen = 'game'; picked = []; bid = null; act();
   }
   function toggle(id){
+    if(G.phase === 'CARD_TRADE'){ // 交換は数字に関係なく、決まった枚数まで。多く選んだら古い方から外す
+      picked = picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id].slice(-G.trade.find((t) => t.winner === 0).count); cursor = me().hand.indexOf(id); return;
+    }
     const c = G.card, hand = me().hand, same = hand.filter((x) => K.rankOf(x) === K.rankOf(id) && (!c.lock || c.lock.includes(String(K.suitOf(x)))));
     if(picked.includes(id)) picked = picked.filter((x) => x !== id);
     else if(picked.length && K.rankOf(picked[0]) === K.rankOf(id)) picked = [...picked, id];
@@ -182,8 +196,10 @@
       picked = []; cursor = 0; bid = null; notice = '';
       if(G.phase === 'FINAL' && !G.counted){ G.counted = true; prefs.seasons++; if(K.standings(G).some((e) => e.who === 0 && e.place === 1)) prefs.wins++; prefs.best = Math.max(prefs.best, me().cash); savePrefs(); if(G.ranked) tell('gameover', { score: me().cash }); }
       if(G.phase === 'CARD_PLAY' && G.card.turn === 0) audio.sound('turn');
+      if(G.phase === 'CARD_TRADE') audio.sound(me().rank <= 2 ? 'good' : 'bad');
       act();
     },
+    give(){ if(!K.giveBack(G, 0, picked)) actions.next(); },
     clear(){ picked = []; render(); },
     play(){ const n = G.card.log.length; if(K.play(G, 0, picked)) return; voice(n); picked = []; cursor = 0; if(G.phase === 'CARD_RESULT') audio.sound(me().rank <= 2 ? 'good' : 'bad'); act(); },
     pass(){ if(K.pass(G, 0)) return; picked = []; act(); },
@@ -210,7 +226,7 @@
   }
   addEventListener('click', (e) => {
     const card = e.target.closest('[data-card]'), b = e.target.closest('[data-do]'); audio.unlock();
-    if(card && screen === 'game' && G.phase === 'CARD_PLAY'){ if(e.detail) keyboard = false; toggle(Number(card.dataset.card)); render(); }
+    if(card && screen === 'game' && app.querySelector('.hand')){ if(e.detail) keyboard = false; toggle(Number(card.dataset.card)); render(); }
     else if(b && !b.disabled) actions[b.dataset.do](b);
   });
   app.addEventListener('submit', (e) => {
@@ -229,13 +245,13 @@
     savePrefs(); audio.unlock(); if(k === 'volume') audio.sound('turn'); render();
   });
   document.addEventListener('keydown', (e) => {
-    if(dialog.open || screen !== 'game' || G.phase !== 'CARD_PLAY' || e.target.closest('select')) return;
+    if(dialog.open || screen !== 'game' || !app.querySelector('.hand') || e.target.closest('select')) return;
     const hand = me().hand, onCard = !e.target.closest('button') || e.target.closest('[data-card]');
     if(['ArrowLeft', 'ArrowRight'].includes(e.key) && hand.length){ e.preventDefault(); if(keyboard) cursor = Math.max(0, Math.min(hand.length - 1, cursor + (e.key === 'ArrowLeft' ? -1 : 1))); keyboard = true; render(); }
     else if(e.repeat){ if(['Enter', ' '].includes(e.key)) e.preventDefault(); }
-    else if(e.key === 'Enter' && onCard){ e.preventDefault(); if(G.card.turn === 0 && picked.length) actions.play(); }
+    else if(e.key === 'Enter' && onCard){ e.preventDefault(); if(G.phase === 'CARD_TRADE') actions.give(); else if(G.card.turn === 0 && picked.length) actions.play(); }
     else if(e.key === ' ' && onCard && hand.length){ e.preventDefault(); keyboard = true; toggle(hand[Math.min(cursor, hand.length - 1)]); render(); }
-    else if(e.key.toLowerCase() === 'p' && G.card.turn === 0) actions.pass();
+    else if(e.key.toLowerCase() === 'p' && G.phase === 'CARD_PLAY' && G.card.turn === 0) actions.pass();
   });
   document.addEventListener('visibilitychange', schedule);
 

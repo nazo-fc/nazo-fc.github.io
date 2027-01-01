@@ -25,3 +25,5 @@ fieldset .choice{padding:5px 0}
 @media (max-height:480px){.seat .face{display:none} .logo{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.call{animation:none}}
 @media (max-width:360px){.bar{font-size:.75rem} .seat .face{display:none} .seat{line-height:1.4} .seat>div{white-space:nowrap} .felt{line-height:1.3}}
+.gift{margin:6px 0 10px} .card.got{box-shadow:0 0 0 3px #ffd21a}
+.choice input{flex:none}

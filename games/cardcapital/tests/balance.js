@@ -1,6 +1,8 @@
 /* 仕様5.3: node tests/balance.js 開始 個数 [席1の戦法 cash|max|ai] [難易度] [json]   CPU4人（全員標準）でシーズンを回して集計する */
 const K = require('../core.js'), R = K.RULES;
 const [from, count, plan = 'ai', level = 'normal', json] = process.argv.slice(2);
+if(process.env.LOCAL) for(const [k, v] of Object.entries(JSON.parse(process.env.LOCAL))) R.local[k].on = v; // 例: LOCAL='{"trade":false}'
+K.chooseGift0 = (G) => G.trade.some((t) => t.winner === 0 && !t.back) ? K.chooseGift(G, 0) : [];
 if(process.env.AI) Object.assign(R.ai, JSON.parse(process.env.AI));
 if(from === 'merge'){ // node tests/balance.js merge a.json b.json …  分けて走らせた結果（json 付き）をまとめる
   const all = process.argv.slice(3).map((f) => JSON.parse(require('fs').readFileSync(f))), sum = (k) => all.reduce((s, d) => s + d[k], 0), join = (k) => all.flatMap((d) => d[k]), buys = {};
@@ -18,6 +20,7 @@ for(let seed = Number(from); seed < Number(from) + N; seed++){
       K.submit(G, 0, o);
     }else if(G.phase === 'CARD_PLAY'){
       G.players[0].cpu = true; const easy = level === 'mixed' && G.card.turn !== 0; if(easy) G.difficulty = 'easy'; const n = G.card.log.length; K.cpuTurn(G); G.difficulty = level === 'mixed' ? 'normal' : level; const l = G.card.log[n]; l.pass ? passes++ : plays++; G.players[0].cpu = plan === 'ai';
+    }else if(G.phase === 'CARD_TRADE' && !K.refuseGift(G, 0, K.chooseGift0(G))){ K.giveBack(G, 0, K.chooseGift0(G));
     }else{
       if(G.phase === 'CARD_RESULT' && G.round === 1) first4 = G.players.findIndex((p) => p.rank === 4);
       if(G.phase === 'MARKET_RESULT') for(const r of G.result) if(r.winner !== null){ buys[r.def] = (buys[r.def] || 0) + 1; prem += Math.max(...r.bids.map((b) => b.bid)) - R.contracts[r.def].price; }

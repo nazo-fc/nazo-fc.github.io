@@ -16,6 +16,7 @@ const CapitalCore = (() => {
     forecasts: { bull: { name: '強気', odds: { boom: 60, normal: 30, slump: 10 } }, flat: { name: '中立', odds: { boom: 25, normal: 50, slump: 25 } }, bear: { name: '弱気', odds: { boom: 10, normal: 30, slump: 60 } } },
     // 大富豪のローカルルール。on は最初から入れておくもの
     local: {
+      trade: { name: 'カード交換', on: true, text: '2期目から、前の期の4位は強い2枚を1位に、3位は強い1枚を2位に渡す。勝った方は好きなカードを同じ枚数返す' },
       eight: { name: '8切り', on: true, text: '8を出すと場が流れ、出した人からもう一度始まる' },
       jack: { name: 'イレブンバック', on: true, text: 'Jを出すと、場が流れるまで強さが逆になる' },
       five: { name: '5飛ばし', on: false, text: '5を出した枚数だけ、次の人を飛ばす' },
@@ -68,7 +69,35 @@ const CapitalCore = (() => {
     G.players.forEach((p, i) => { p.hand = deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b); });
     const lead = G.round === 1 ? G.players.findIndex((p) => p.hand.includes(1)) : G.players.findIndex((p) => p.rank === 4); // 1 = 3♦
     G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, played: [], log: [] };
-    G.phase = 'CARD_PLAY';
+    G.trade = [];
+    if(!(G.local || {}).trade || G.round === 1){ G.phase = 'CARD_PLAY'; return; }
+    // 負けた方の強いカードは自動で渡る。勝った方がCPUなら、お返しもその場で決める
+    const who = (rank) => G.players.findIndex((p) => p.rank === rank);
+    G.trade = [[who(1), who(4), 2], [who(2), who(3), 1]].map(([winner, loser, count]) => {
+      const gift = [...G.players[loser].hand].sort((a, b) => b - a).slice(0, count); move(G, loser, winner, gift);
+      return { winner, loser, count, gift, back: null };
+    });
+    for(const t of G.trade) if(G.players[t.winner].cpu) giveBack(G, t.winner, chooseGift(G, t.winner));
+    G.phase = 'CARD_TRADE';
+  }
+  function move(G, from, to, cards){
+    G.players[from].hand = G.players[from].hand.filter((c) => !cards.includes(c));
+    G.players[to].hand = [...G.players[to].hand, ...cards].sort((a, b) => a - b);
+  }
+  function refuseGift(G, who, cards){
+    const t = (G.trade || []).find((e) => e.winner === who && !e.back);
+    if(!t) return '今は渡せません';
+    if(new Set(cards).size !== cards.length || cards.some((c) => !G.players[who].hand.includes(c))) return '手札にないカードです';
+    return cards.length === t.count ? null : `渡すカードを${t.count}枚選んでください`;
+  }
+  function giveBack(G, who, cards){
+    const why = refuseGift(G, who, cards); if(why) return why;
+    const t = G.trade.find((e) => e.winner === who); t.back = [...cards]; move(G, who, t.loser, t.back); return null;
+  }
+  // CPUのお返し: 弱いカードから。組になっているカードと、8切りの8は残したい
+  function chooseGift(G, who){
+    const hand = G.players[who].hand, own = groups(hand), cost = (c) => rankOf(c) + (own.get(rankOf(c)).length - 1) * 2.5 + (G.local.eight && RANKS[rankOf(c)] === '8' ? 5 : 0);
+    return [...hand].sort((a, b) => cost(a) - cost(b) || a - b).slice(0, G.trade.find((e) => e.winner === who).count);
   }
   function moveOn(G, skip = 0, cut = false){
     const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !c.finished.includes(i));
@@ -204,6 +233,7 @@ const CapitalCore = (() => {
   // 「次へ」。人の入力を待つ場面では何もしない
   function proceed(G){
     if(G.phase === 'ROUND_START') deal(G);
+    else if(G.phase === 'CARD_TRADE'){ if(G.trade.some((t) => !t.back)) return false; G.phase = 'CARD_PLAY'; }
     else if(G.phase === 'CARD_RESULT'){
       if(G.round < R.rounds) openMarket(G);
       else{
@@ -292,24 +322,25 @@ const CapitalCore = (() => {
   // おかしな状態を見つける（保存データの検査とテストで使う）。問題なければ null
   function check(G){
     try{
-      if(G.version !== R.version || !['ROUND_START', 'CARD_PLAY', 'CARD_RESULT', 'MARKET_SELECT', 'MARKET_RESULT', 'FINAL'].includes(G.phase)) return '版か場面が違います';
+      if(G.version !== R.version || !['ROUND_START', 'CARD_TRADE', 'CARD_PLAY', 'CARD_RESULT', 'MARKET_SELECT', 'MARKET_RESULT', 'FINAL'].includes(G.phase)) return '版か場面が違います';
       if(!Number.isInteger(G.round) || G.round < 1 || G.round > R.rounds || G.players.length !== 4) return '期か人数が違います';
       if(!R.economies[G.economy] || Object.values(G.random).length !== 6 || !Object.values(G.random).every(Number.isInteger)) return '景気か乱数が違います';
       for(const p of G.players){
         if(!Number.isInteger(p.cash) || p.cash < 0) return '現金が正しくありません';
         if(p.contracts.length > R.slots || p.contracts.some((c) => !R.contracts[c.def] || c.left < 1 || c.left > R.contracts[c.def].term)) return '契約が正しくありません';
         if(p.cash !== R.cash + Object.values(p.totals).reduce((a, b) => a + b, 0)) return '収支が合いません';
-        if(typeof p.cpu !== 'boolean' || !R.ai.style[p.style] || !Array.isArray(p.history) || p.ranks.length !== G.round - (['ROUND_START', 'CARD_PLAY'].includes(G.phase) ? 1 : 0)) return '記録が足りません';
+        if(typeof p.cpu !== 'boolean' || !R.ai.style[p.style] || !Array.isArray(p.history) || p.ranks.length !== G.round - (['ROUND_START', 'CARD_TRADE', 'CARD_PLAY'].includes(G.phase) ? 1 : 0)) return '記録が足りません';
       }
       if(G.card){
         const all = [...G.players.flatMap((p) => p.hand), ...G.card.played];
         if(all.length !== 52 || new Set(all).size !== 52 || all.some((c) => !Number.isInteger(c) || c < 0 || c > 51)) return 'カードが正しくありません';
         if(G.phase === 'CARD_PLAY' && !G.players[G.card.turn].hand.length) return '手番が正しくありません';
       }
+      if(G.phase === 'CARD_TRADE' && !(Array.isArray(G.trade) && G.trade.length === 2 && G.card && G.trade.every((t) => t.gift.length === t.count && (!t.back || t.back.length === t.count)))) return 'カード交換が正しくありません';
       if(['MARKET_SELECT', 'MARKET_RESULT'].includes(G.phase) && (!R.forecasts[G.forecast] || !G.offers.every((d) => R.contracts[d]) || G.orders.length !== 4)) return '市場が正しくありません';
       return null;
     }catch{ return '中身が足りません'; }
   }
-  return { RULES, RANKS, SUITS, rankOf, suitOf, power, refuse, groups, legalSets, flipped, setsFor, whyNot, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
+  return { RULES, RANKS, SUITS, rankOf, suitOf, power, refuse, groups, legalSets, flipped, setsFor, whyNot, refuseGift, giveBack, chooseGift, play, pass, assets, yieldOf, maxBid, expected, outlook, newGame, enterRound, openMarket, refuseBid, submit, resolve, proceed, standings, cardView, chooseCards, marketView, chooseBid, cpuTurn, check };
 })();
 if(typeof module !== 'undefined') module.exports = CapitalCore;

@@ -14,7 +14,7 @@ function market(orders, change = () => {}){
   Object.assign(G, { phase: 'MARKET_SELECT', round: 3, forecast: 'flat', offers: ['public', 'food', 'transit', 'tour'], orders: Array(4).fill('waiting') }); change(G);
   const why = orders.map((o, i) => K.submit(G, i, o)); return { G, why };
 }
-const auto = (G, stop = () => false) => { while(G.phase !== 'FINAL' && !stop(G)) if(!K.cpuTurn(G)) K.proceed(G) || K.submit(G, G.orders.indexOf('waiting'), null); return G; };
+const auto = (G, stop = () => false) => { while(G.phase !== 'FINAL' && !stop(G)) if(G.phase === 'CARD_TRADE' && G.trade.some((t) => !t.back)) K.giveBack(G, 0, K.chooseGift(G, 0)); else if(!K.cpuTurn(G)) K.proceed(G) || K.submit(G, G.orders.indexOf('waiting'), null); return G; };
 
 test('C01 配布', () => { for(let s = 0; s < 200; s++){ const G = K.newGame(s); K.proceed(G); const all = G.players.flatMap((p) => p.hand); assert.equal(new Set(all).size, 52); assert.ok(G.players.every((p) => p.hand.length === 13)); assert.ok(G.players[G.card.turn].hand.includes(id('3', 1))); } });
 test('C02 C03 組の合法・拒否', () => {
@@ -82,7 +82,7 @@ test('いつ調べても壊れない（150シーズン、毎手検査）と、�
   const G = K.newGame(1); K.proceed(G); for(const hurt of [(g) => { g.players[0].cash = -1; }, (g) => { g.players[0].cash += 5; }, (g) => { g.players[1].hand[0] = g.players[2].hand[0]; }, (g) => { delete g.players[3].totals; }, (g) => { g.phase = 'X'; }, (g) => { g.random.cpu = null; }]){ const g = copy(G); hurt(g); assert.ok(K.check(g)); }
   assert.ok(K.check(null)); assert.ok(K.check([]));
 });
-const house = (hands, local) => { const G = table(hands); G.local = { eight: false, jack: false, five: false, lock: false, ...local }; return G; };
+const house = (hands, local) => { const G = table(hands); G.local = { trade: false, eight: false, jack: false, five: false, lock: false, ...local }; return G; };
 const pad = (...r) => [...r, id('3', 0), id('4', 0)]; // 上がらないように余分を足す
 test('8切り: 場が流れて同じ人から。上がったら次の人から。切っていれば普通の8', () => {
   let G = house([pad(id('8')), pad(id('9')), pad(id('K')), pad(id('A'))], { eight: true }); K.play(G, 0, [id('8')]); assert.equal(G.card.trick, null); assert.equal(G.card.turn, 0);
@@ -106,11 +106,29 @@ test('しばり: 同じマークが続いたら、流れるまでそのマーク
   const G = house([pad(id('6', 2)), pad(id('7', 2)), pad(id('9', 1), id('9', 2)), pad(id('A', 3))], { lock: true }); K.play(G, 0, [id('6', 2)]); K.play(G, 1, [id('7', 2)]); assert.equal(G.card.lock, '2');
   assert.match(K.play(G, 2, [id('9', 1)]), /しばり/); assert.deepEqual(K.setsFor(G, 2), [[id('9', 2)]]); assert.equal(K.play(G, 2, [id('9', 2)]), null); assert.deepEqual(K.setsFor(G, 3), []); [3, 0, 1].forEach((i) => K.pass(G, i)); assert.equal(G.card.lock, null);
 });
-test('16通りのルールの組み合わせで壊れず、保存して戻しても同じ。前の版の保存も続けられる', () => {
-  for(let m = 0; m < 16; m++) for(let s = 0; s < 6; s++){
-    const local = { eight: !!(m & 1), jack: !!(m & 2), five: !!(m & 4), lock: !!(m & 8) }, G = K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false, local);
+test('32通りのルールの組み合わせで壊れず、保存して戻しても同じ。前の版の保存も続けられる', () => {
+  for(let m = 0; m < 32; m++) for(let s = 0; s < 4; s++){
+    const local = { eight: !!(m & 1), jack: !!(m & 2), five: !!(m & 4), lock: !!(m & 8), trade: !!(m & 16) }, G = K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false, local);
     let turns = 0, copyAt = null; while(G.phase !== 'FINAL'){ assert.equal(K.check(G), null); if(++turns === 200) copyAt = copy(G); assert.ok(turns < 20000); if(!K.cpuTurn(G)) K.proceed(G); }
     assert.deepEqual(auto(copyAt), G);
   }
-  const old = K.newGame(3, 'normal', undefined, false); K.proceed(old); delete old.local; delete old.card.back; delete old.card.lock; assert.equal(K.check(old), null); assert.equal(auto(old).phase, 'FINAL');
+  const old = K.newGame(3, 'normal', undefined, false); K.proceed(old); delete old.local; delete old.card.back; delete old.card.lock; delete old.trade; assert.equal(K.check(old), null); assert.equal(auto(old).phase, 'FINAL');
+});
+// 2期目の配り終わりまで進める。rank は前の期の順位（あなた, A, B, C）
+function second(rank, human = true, local){
+  const G = K.newGame(9, 'normal', undefined, human, { ...Object.fromEntries(Object.entries(R.local).map(([k, v]) => [k, v.on])), ...local });
+  G.round = 2; G.players.forEach((p, i) => { p.rank = rank[i]; p.ranks = [rank[i]]; }); K.proceed(G); return G;
+}
+test('カード交換: 1位と2位は好きなカード、4位と3位は強いカード。枚数は変わらない', () => {
+  const G = second([1, 2, 3, 4]); assert.equal(G.phase, 'CARD_TRADE'); assert.equal(G.players[0].hand.length, 15); assert.equal(G.players[3].hand.length, 11); assert.equal(K.check(G), null);
+  const gift = G.trade[0].gift; assert.equal(gift.length, 2); assert.ok(gift.every((c) => G.players[0].hand.includes(c) && G.players[3].hand.every((x) => x < c))); // 残った中にそれより強いものがない
+  assert.equal(G.trade[1].gift.length, 1); assert.ok(G.players[2].hand.filter((c) => !G.trade[1].back.includes(c)).every((x) => x < G.trade[1].gift[0])); assert.equal(G.players[1].hand.length, 13); assert.equal(G.players[2].hand.length, 13);
+  assert.equal(K.proceed(G), false); assert.match(K.giveBack(G, 0, gift.slice(0, 1)), /2枚/); assert.match(K.giveBack(G, 0, [gift[0], gift[0]]), /手札にない/); assert.match(K.giveBack(G, 0, [gift[0], G.players[1].hand[0]]), /手札にない/); assert.match(K.giveBack(G, 1, []), /渡せません/);
+  const any = [gift[0], G.players[0].hand[3]]; assert.equal(K.giveBack(G, 0, any), null); assert.ok(any.every((c) => G.players[3].hand.includes(c))); assert.ok(G.players.every((p) => p.hand.length === 13)); assert.match(K.giveBack(G, 0, any), /渡せません/);
+  assert.equal(K.proceed(G), true); assert.equal(G.phase, 'CARD_PLAY'); assert.equal(G.card.turn, 3); assert.equal(K.check(G), null);
+});
+test('カード交換: 負けた側は待たずに進める。1期目とルールなしでは起きない', () => {
+  for(const rank of [[4, 1, 2, 3], [3, 1, 2, 4]]){ const G = second(rank); assert.ok(G.trade.every((t) => t.back)); assert.ok(G.players.every((p) => p.hand.length === 13)); assert.equal(K.proceed(G), true); assert.equal(G.phase, 'CARD_PLAY'); }
+  assert.equal(second([1, 2, 3, 4], true, { trade: false }).phase, 'CARD_PLAY'); const G = K.newGame(1); K.proceed(G); assert.equal(G.phase, 'CARD_PLAY');
+  const H = second([2, 1, 4, 3]); assert.deepEqual(JSON.parse(JSON.stringify(H)), H); assert.equal(K.giveBack(H, 0, [H.players[0].hand[0]]), null);
 });
