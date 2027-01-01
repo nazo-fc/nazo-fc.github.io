@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>SHATTER DRIVE | NAZO.FC ゲーセン</title>
+  <meta name="description" content="鉄球で街を丸ごと解体する。連鎖と能力カードのブロック崩し" />
+  <link rel="stylesheet" href="../common/kit.css" />
+  <link rel="stylesheet" href="../common/ranking.css" />
+  <link rel="stylesheet" href="../common/retro.css" />
+  <style>
+    :root{--bg:#1c1440; --line:#8878c8; --mark:#ffe14a; --dim:#d8d0f4; --win1:#5a2a90; --win2:#241050; --c1:#2c2458; --c2:#261e4e}
+    #pause,#fire{position:absolute; z-index:2; padding:0} #pause{right:calc(10 * var(--u)); top:calc(10 * var(--u)); width:max(44px,calc(56 * var(--u))); height:max(44px,calc(56 * var(--u)))}
+    #fire{right:calc(20 * var(--u)); top:calc(500 * var(--u)); width:calc(200 * var(--u)); height:max(48px,calc(130 * var(--u))); font-size:clamp(15px,calc(32 * var(--u)),30px)} #fire.ready{animation:blink 1s steps(1) infinite} @keyframes blink{50%{color:#ffe14a}}
+    .tall #pause{top:calc((10 * var(--u)) + var(--top,0px))} .tall #fire{right:calc(24 * var(--u)); top:auto; bottom:calc(36 * var(--u)); width:calc(330 * var(--u)); height:calc(170 * var(--u)); font-size:clamp(18px,calc(44 * var(--u)),34px)}
+    .cards{display:grid; gap:10px; margin-top:8px} .card{display:block; width:100%; min-height:64px; padding:6px 10px; text-align:left; white-space:normal; line-height:1.35} .card b{font-size:18px; color:#a81020 !important} .card i{font-style:normal; float:right; padding:0 8px; color:#fff; background:#5a5868} .card.rare i{background:#1858b8} .card.fusion i{background:#d8203a}
+    .build{font-size:14px; color:var(--dim)} .wide .panel{width:min(100%,560px)} .stagebtns{display:grid; grid-template-columns:repeat(5,1fr); gap:8px} .stagebtns button{padding:0} .overlay select{min-height:44px; font-size:16px}
+    @media (max-height:460px){.wide .panel{width:min(100%,760px)} .cards{grid-template-columns:repeat(3,1fr); gap:8px} .card{min-height:96px} .card i{float:none; display:inline-block} .stagebtns{grid-template-columns:repeat(10,1fr)}}
+    @media (prefers-reduced-motion:reduce){#fire.ready{animation:none}}
+  </style>
+</head>
+<body>
+  <div id="app"><div class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="ゲーム画面"></canvas><canvas id="over" style="pointer-events:none"></canvas>
+    <button type="button" id="pause" aria-label="ポーズ">Ⅱ</button><button type="button" id="fire" class="main">発射</button>
+  </div></div>
+  <script src="../common/retro.js"></script>
+  <script src="../common/random.js"></script>
+  <script src="../common/kit.js"></script>
+  <script src="./data.js"></script>
+  <script src="./core.js"></script>
+  <script src="./art.js"></script>
+  <script src="./app.js"></script>
+  <script src="../../assets/config.js"></script>
+  <script src="../ranking.js"></script>
+</body>
+</html>

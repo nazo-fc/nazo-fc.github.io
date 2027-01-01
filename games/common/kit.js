@@ -3,7 +3,7 @@
    const kit = Kit({
      key, title:[前, 後], billing:あおり文句, hero:[Retro の絵の名前, 倍率], lead, help:[…], best:(data) => 文字, defaults:{…},
      flags:[[設定名, 表示名]], sounds:{ 名前:(tone, 値) => … }, count:{ start, resume }, endDelay,
-     begin(option), tick(dt), draw(state), hide(), ranking: 歴代トップ10でのゲーム名（../ranking.js を app.js の後に読む）
+     begin(option), tick(dt), draw(state), hide(), quick: 確認なしで最初から, quitText, ranking: 歴代トップ10でのゲーム名（../ranking.js を app.js の後に読む）
    }) */
 function Kit(o){
   const $ = (q) => document.querySelector(q);
@@ -118,8 +118,8 @@ function Kit(o){
   const actions = {
     start: () => begin(), retry: () => begin(option), help: () => go('help'), ranking: () => { go('ranking'); tell('rankingopen'); }, back: () => go('title'), title: () => go('title'),
     resume: () => count(counting === 'start' && countLeft > 0 ? 'start' : 'resume'),
-    restart: () => confirm('今のプレイをやめて、最初からやり直しますか？', '最初から', () => begin(option)),
-    quit: () => confirm('今のプレイをやめて、タイトルに戻りますか？記録は残りません。', 'タイトルへ', () => go('title')),
+    restart: () => o.quick ? begin(option) : confirm('今のプレイをやめて、最初からやり直しますか？', '最初から', () => begin(option)),
+    quit: () => confirm(o.quitText || '今のプレイをやめて、タイトルに戻りますか？記録は残りません。', 'タイトルへ', () => go('title')),
     settings: () => {
       settings.querySelectorAll('[data-set]').forEach((i) => { const v = data.settings[i.dataset.set]; if(i.type === 'range') i.value = v; else i.checked = v; });
       settings.hidden = false; focus(settings);
