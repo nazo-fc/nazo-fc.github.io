@@ -1,0 +1,26 @@
+/* IRON HARBOR の骨組み。色と飾りは ../common/retro.css と harbor.css */
+*{box-sizing:border-box} [hidden]{display:none !important} html{-webkit-text-size-adjust:100%} html,body{margin:0; height:100%}
+body{font-size:16px; line-height:1.5; color:var(--ink); overscroll-behavior:none}
+h1,h2,h3,p,ul,dl,dd{margin:0} ul{padding-left:1.2em} table{border-collapse:collapse; width:100%} th,td{padding:3px 6px; text-align:right; white-space:nowrap; font-weight:400} th:first-child,td:first-child{text-align:left}
+button,.link{display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; padding:0 12px; text-decoration:none; cursor:pointer; touch-action:manipulation; white-space:nowrap} button:disabled{cursor:default}
+.row{display:flex; flex-wrap:wrap; gap:8px; align-items:center} .end{justify-content:flex-end} .mid{justify-content:center}
+#app.page{max-width:720px; min-height:100dvh; margin:0 auto; padding:max(12px,env(safe-area-inset-top)) 12px 16px; display:flex; flex-direction:column; justify-content:center; gap:12px}
+/* 戦場: 上に情報、まん中に地図、右（縦長なら下）に操作 */
+#app.war{height:100dvh; display:grid; grid-template:"bar bar" auto "map side" minmax(0,1fr) / minmax(0,1fr) 300px; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{grid-area:bar; display:flex; flex-wrap:wrap; gap:2px 14px; align-items:center; padding:3px 8px; min-height:50px}
+.bar .tools{margin-left:auto; display:flex; gap:6px}
+.map{grid-area:map; position:relative; min-width:0; min-height:0; overflow:hidden} .map canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.zoom{position:absolute; right:8px; bottom:8px; display:flex; gap:6px} .goal{position:absolute; left:8px; top:6px; pointer-events:none}
+.side{grid-area:side; display:flex; flex-direction:column; gap:6px; padding:8px; min-height:0; overflow:auto}
+.panel{flex:1 0 auto; display:flex; flex-direction:column; gap:6px; padding:8px 10px} .panel .row button{flex:1}
+.log{flex:none; padding:4px 8px; font-size:13px; line-height:1.45; min-height:0} .log p{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.stat{display:grid; grid-template-columns:auto 1fr auto 1fr; gap:0 8px} .stat dt{opacity:.7} .made{display:grid; gap:5px} .made button{display:grid; grid-template-columns:44px 1fr auto; gap:0 8px; justify-items:start; white-space:normal; text-align:left; line-height:1.3; padding:5px 8px} .made small{grid-column:2/4}
+.face{display:flex; gap:8px; align-items:center} dialog{max-width:min(94vw,560px); max-height:92dvh; overflow:auto; padding:14px} dialog>div{display:grid; gap:10px}
+.pick{display:grid; gap:8px} .pick label{display:flex; gap:8px; align-items:flex-start; min-height:44px; padding:6px 8px; cursor:pointer} .pick input{width:22px; height:22px; flex:none; margin-top:3px}
+.set{display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:44px} select{min-height:40px} .scroll{overflow-x:auto}
+@media (max-width:640px) and (orientation:portrait){#app.war{grid-template:"bar" auto "map" minmax(0,1fr) "side" auto / minmax(0,1fr)} .side{max-height:46dvh} .panel{min-height:150px} .log{display:none}}
+@media (max-height:480px){#app.war{grid-template-columns:minmax(0,1fr) 250px} .bar{min-height:44px; padding:0 6px; font-size:13px} .side{padding:5px; font-size:14px; gap:4px} .panel{padding:6px 8px; gap:4px} .log{display:none} .title .hero{display:none}}
+.tick{position:absolute; left:50%; top:38px; transform:translateX(-50%); pointer-events:none; white-space:nowrap} .tick:empty{display:none}
+#app.done{min-height:0} #ranking.sheet{max-width:720px; margin:0 auto 20px}
+@media (max-width:640px) and (orientation:portrait){.side{height:41dvh}}
+@media (max-width:360px){.bar .tools{gap:4px} .bar button{padding:0 8px; font-size:15px}}

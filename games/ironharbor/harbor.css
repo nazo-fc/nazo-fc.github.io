@@ -1,0 +1,14 @@
+/* ガラケー時代の海戦ゲームふう。紺の海図と金の縁 */
+:root{--c1:#123a78; --c2:#0f3068; --frame:#ffd21a; --line:#c9b890; --mark:#a03000; --dim:#665a48}
+.bar{color:#ffe98a; background:linear-gradient(#26305a 0 48%,#0c1230 52%); border:3px solid #ffd21a; box-shadow:0 0 0 2px var(--ink)} .bar b{font-weight:400; color:#fff} .bar .low{color:#ff9a86}
+.map{background:#0f3068; border:3px solid #ffd21a; border-width:0 3px 3px}
+.sheet,.panel,dialog{color:var(--ink); background:#fff6d8; border:3px solid #ffd21a; box-shadow:0 0 0 2px var(--ink),4px 6px 0 2px rgba(0,0,20,.4)} .sheet{padding:12px 14px}
+.sheet h2,dialog h2{margin:-12px -14px 8px; padding:5px 12px; font-size:20px; font-weight:400; color:#ffe766; background:linear-gradient(#3c58b0 0 48%,#1a2c70 52%); text-shadow:2px 2px var(--ink); border-bottom:3px solid #ffd21a} dialog h2{margin:-14px -14px 0}
+#ranking.sheet h2{margin-bottom:0} h3{font-size:16px; font-weight:400} .panel h3{padding:1px 8px; margin:-8px -10px 0; color:#ffe766; background:#1a2c70} .panel b,.sheet b,dialog b{font-weight:400; color:#a81020} .dim{color:#665a48; font-size:14px} .warn{color:#a81020} .good{color:#17691f}
+.log{color:#d8e4ff; background:#0c1230; border:2px solid #5a70b0} .goal{padding:0 8px; font-size:14px; color:#fff; background:rgba(12,18,48,.8)}
+.title{text-align:center; display:grid; gap:12px; justify-items:center; color:#fff; text-shadow:2px 2px var(--ink)} .title .sheet{color:var(--ink); text-shadow:none} .title h1{font-size:clamp(34px,10vw,60px)} .title .dim{color:#d8e4ff}
+.chara{flex:none} .pick label{border:2px solid #d8c890; background:#fffbe8} .pick label:has(:checked){border-color:#c8141c; background:#fff0a0} th{color:#665a48} td,th{border-bottom:1px solid #e0d0a0} tr.me{background:#ffe88a}
+dialog::backdrop{background:rgba(4,8,30,.6)} .big{font-size:40px} .tap{animation:blink 1s steps(1) infinite} button.on{background:#ffe14a}
+@media (prefers-reduced-motion:reduce){.tap{animation:none}}
+.tick{padding:2px 12px; font-size:18px; color:#ffe14a; background:rgba(12,18,48,.88); border:2px solid #ffd21a}
+.logo,.title button,.title .link{text-shadow:none} .title button.main{text-shadow:2px 2px #7a0c10}

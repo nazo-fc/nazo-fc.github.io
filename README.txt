@@ -13,6 +13,7 @@ NAZO.FC
 - games/pulsecourier/  PULSE COURIER（中の README.md に仕様との対応とテスト結果）
 - games/signalshift/ orbitrelay/ skyparcel/  同上
 - games/cardcapital/   同上（CARD & CAPITAL）
+- games/ironharbor/   同上（IRON HARBOR）
 - games/common/      上の3本が使う共通の枠（画面遷移・保存・音）と画面テスト
 - games/common/retro.css retro.js  ガラケー時代ふうの見た目とドット絵（全ゲーム共通）
 - games/common/dot.woff2  ドット文字 DotGothic16（SIL OFL。使う字だけに削ったもの。字を増やしたら tools/font.sh で作り直す）
