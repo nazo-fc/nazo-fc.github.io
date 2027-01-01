@@ -82,7 +82,7 @@ test('いつ調べても壊れない（150シーズン、毎手検査）と、�
   const G = K.newGame(1); K.proceed(G); for(const hurt of [(g) => { g.players[0].cash = -1; }, (g) => { g.players[0].cash += 5; }, (g) => { g.players[1].hand[0] = g.players[2].hand[0]; }, (g) => { delete g.players[3].totals; }, (g) => { g.phase = 'X'; }, (g) => { g.random.cpu = null; }]){ const g = copy(G); hurt(g); assert.ok(K.check(g)); }
   assert.ok(K.check(null)); assert.ok(K.check([]));
 });
-const house = (hands, local) => { const G = table(hands); G.local = { trade: false, eight: false, jack: false, five: false, lock: false, ...local }; return G; };
+const house = (hands, local) => { const G = table(hands); G.local = { trade: false, fall: false, eight: false, jack: false, five: false, lock: false, ...local }; return G; };
 const pad = (...r) => [...r, id('3', 0), id('4', 0)]; // 上がらないように余分を足す
 test('8切り: 場が流れて同じ人から。上がったら次の人から。切っていれば普通の8', () => {
   let G = house([pad(id('8')), pad(id('9')), pad(id('K')), pad(id('A'))], { eight: true }); K.play(G, 0, [id('8')]); assert.equal(G.card.trick, null); assert.equal(G.card.turn, 0);
@@ -106,13 +106,13 @@ test('しばり: 同じマークが続いたら、流れるまでそのマーク
   const G = house([pad(id('6', 2)), pad(id('7', 2)), pad(id('9', 1), id('9', 2)), pad(id('A', 3))], { lock: true }); K.play(G, 0, [id('6', 2)]); K.play(G, 1, [id('7', 2)]); assert.equal(G.card.lock, '2');
   assert.match(K.play(G, 2, [id('9', 1)]), /しばり/); assert.deepEqual(K.setsFor(G, 2), [[id('9', 2)]]); assert.equal(K.play(G, 2, [id('9', 2)]), null); assert.deepEqual(K.setsFor(G, 3), []); [3, 0, 1].forEach((i) => K.pass(G, i)); assert.equal(G.card.lock, null);
 });
-test('32通りのルールの組み合わせで壊れず、保存して戻しても同じ。前の版の保存も続けられる', () => {
-  for(let m = 0; m < 32; m++) for(let s = 0; s < 4; s++){
-    const local = { eight: !!(m & 1), jack: !!(m & 2), five: !!(m & 4), lock: !!(m & 8), trade: !!(m & 16) }, G = K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false, local);
+test('64通りのルールの組み合わせで壊れず、保存して戻しても同じ。前の版の保存も続けられる', () => {
+  for(let m = 0; m < 64; m++) for(let s = 0; s < 2; s++){
+    const local = { eight: !!(m & 1), jack: !!(m & 2), five: !!(m & 4), lock: !!(m & 8), trade: !!(m & 16), fall: !!(m & 32) }, G = K.newGame(s, s % 2 ? 'easy' : 'normal', undefined, false, local);
     let turns = 0, copyAt = null; while(G.phase !== 'FINAL'){ assert.equal(K.check(G), null); if(++turns === 200) copyAt = copy(G); assert.ok(turns < 20000); if(!K.cpuTurn(G)) K.proceed(G); }
     assert.deepEqual(auto(copyAt), G);
   }
-  const old = K.newGame(3, 'normal', undefined, false); K.proceed(old); delete old.local; delete old.card.back; delete old.card.lock; delete old.trade; assert.equal(K.check(old), null); assert.equal(auto(old).phase, 'FINAL');
+  const old = K.newGame(3, 'normal', undefined, false); K.proceed(old); delete old.local; delete old.card.back; delete old.card.lock; delete old.card.fallen; delete old.card.gone; delete old.trade; assert.equal(K.check(old), null); assert.equal(auto(old).phase, 'FINAL');
 });
 // 2期目の配り終わりまで進める。rank は前の期の順位（あなた, A, B, C）
 function second(rank, human = true, local){
@@ -131,4 +131,22 @@ test('カード交換: 負けた側は待たずに進める。1期目とルー�
   for(const rank of [[4, 1, 2, 3], [3, 1, 2, 4]]){ const G = second(rank); assert.ok(G.trade.every((t) => t.back)); assert.ok(G.players.every((p) => p.hand.length === 13)); assert.equal(K.proceed(G), true); assert.equal(G.phase, 'CARD_PLAY'); }
   assert.equal(second([1, 2, 3, 4], true, { trade: false }).phase, 'CARD_PLAY'); const G = K.newGame(1); K.proceed(G); assert.equal(G.phase, 'CARD_PLAY');
   const H = second([2, 1, 4, 3]); assert.deepEqual(JSON.parse(JSON.stringify(H)), H); assert.equal(K.giveBack(H, 0, [H.players[0].hand[0]]), null);
+});
+// 2期目の勝負に入り、手番の人の手札を1組だけにして上がらせる（余りは捨てた扱い）
+function finish(G, who, size = 1){
+  const c = G.card, p = G.players[who]; Object.assign(c, { turn: who, trick: null, last: null, passed: [], lock: null, back: false });
+  const set = [...K.groups(p.hand).values()][0].slice(0, size); c.played.push(...p.hand.filter((x) => !set.includes(x))); p.hand = set; assert.equal(K.play(G, who, set), null);
+}
+const match = (rank, local) => { const G = second(rank, false, { trade: false, ...local }); assert.equal(G.phase, 'CARD_PLAY'); return G; };
+test('都落ち: 前の期の1位は、先に上がられたらすぐ4位。残り2人で2位と3位を決める', () => {
+  const G = match([1, 2, 3, 4]); finish(G, 2); const c = G.card;
+  assert.equal(c.fallen, 0); assert.equal(G.players[0].hand.length, 0); assert.equal(c.gone.length, 13); assert.equal(c.log.at(-1).fall, 0); assert.ok([1, 3].includes(c.turn)); assert.equal(K.check(G), null);
+  assert.equal(K.cardView(G, c.turn).others, 1); assert.ok(!('gone' in K.cardView(G, c.turn))); assert.deepEqual(copy(G), G);
+  finish(G, 3); assert.equal(G.phase, 'CARD_RESULT'); assert.deepEqual(c.finished, [2, 3, 1, 0]); assert.deepEqual(G.players.map((p) => p.rank), [4, 3, 1, 2]); assert.equal(K.check(G), null);
+  assert.deepEqual(G.ledger.filter((l) => l.type === 'reward').map((l) => [l.player, l.amount]), [[2, 1000], [3, 750], [1, 500], [0, 350]]);
+});
+test('都落ち: 1位が守れば起きない。1期目、2人目の上がり、ルールなしでも起きない', () => {
+  let G = match([1, 2, 3, 4]); finish(G, 0); assert.equal(G.card.fallen, null); finish(G, 2); assert.equal(G.card.fallen, null); assert.equal(G.phase, 'CARD_PLAY'); finish(G, 1); assert.deepEqual(G.card.finished, [0, 2, 1, 3]);
+  G = match([1, 2, 3, 4], { fall: false }); finish(G, 2); assert.equal(G.card.fallen, null); assert.equal(G.players[0].hand.length, 13);
+  G = K.newGame(4, 'normal', undefined, false); K.proceed(G); finish(G, 2); assert.equal(G.card.fallen, null);
 });

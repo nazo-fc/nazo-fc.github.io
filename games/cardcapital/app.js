@@ -60,14 +60,14 @@
   const warn = () => works ? '' : '<p class="down" role="status">このブラウザでは保存できません。閉じると続きから遊べません。</p>';
   const go = (text, extra = '') => `<div class="dock row end">${extra}<button type="button" class="main" data-do="next">${text}</button></div>`;
   const holdings = (p) => p.contracts.length ? p.contracts.map((c) => `${R.contracts[c.def].name}（あと${c.left}期）`).join('、') : 'なし';
-  const rule = `<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li>${Object.values(R.local).map((v) => `<li><b>${v.name}</b>：${v.text}。</li>`).join('')}<li>カード交換や8切りなどのローカルルールは、シーズンを始めるときに入れるか選べる。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>`;
+  const rule = `<ul><li>同じ数字のカードを1〜4枚の組で出す。階段とジョーカーはなし。</li><li>場にカードがあるときは、<b>同じ枚数で、より強い数字</b>だけ出せる。強さは 3 が最弱、2 が最強。</li><li>パスすると、場が流れるまで戻れない。</li><li>4枚出しは<b>革命</b>。その期の間、強さが逆になる。もう一度起きると戻る。</li>${Object.values(R.local).map((v) => `<li><b>${v.name}</b>：${v.text}。</li>`).join('')}<li>カード交換や都落ちなどのローカルルールは、シーズンを始めるときに入れるか選べる。</li><li>毎期、報酬は1位1,000、2位750、3位500、4位350 Cr。</li><li>報酬のあと、契約を1件だけ入札できる。最高額の人が取り、次の期から収益が入る。満期には返戻が戻る。</li><li>同じ額なら、総資産の少ない人が勝つ。</li><li>12期が終わったとき、総資産がいちばん多い人の勝ち。</li></ul><p class="dim">キー操作：左右でカード移動、Spaceで選択、Enterで出す、Pでパス</p>`;
 
   const faces = ['jibun', 'banto', 'shacho', 'madam'];
   // 直前の1手で起きたことを大きく出す。同じ手では一度だけ
   function call(){
     const log = G.card.log, n = log.map((l) => !!l.cards).lastIndexOf(true), l = log[n], id = l && `${G.seed}/${G.round}/${n}/${l.cards}`, felt = app.querySelector('.felt');
     if(!l || !felt || called === id || n < log.length - 2) return;
-    const words = [l.revolution && '革命！！', l.cut && '8切り！', l.back && '11バック！', l.lock && 'しばり！', l.skip && '5飛ばし！'].filter(Boolean);
+    const words = [l.fall !== undefined && '都落ち！！', l.revolution && '革命！！', l.cut && '8切り！', l.back && '11バック！', l.lock && 'しばり！', l.skip && '5飛ばし！'].filter(Boolean);
     if(!words.length) return;
     called = id; document.querySelectorAll('.call').forEach((e) => e.remove());
     const p = document.createElement('p'), box = felt.getBoundingClientRect(); // 画面を作り直しても消えないよう、外に置く
@@ -113,9 +113,9 @@
     CARD_PLAY(){
       const c = G.card, hand = me().hand, mine = c.turn === 0, legal = new Set(K.setsFor(G, 0).flat().map((x) => c.lock ? x : K.rankOf(x))), upside = K.flipped(c);
       const since = c.log.map((l) => l.clear).lastIndexOf(true), now = c.log.slice(since + 1), flowed = !now.length && since >= 0;
-      const did = (i) => { if(c.finished.includes(i)) return `<b class="up">${c.finished.indexOf(i) + 1}位で上がり</b>`; const l = now.filter((x) => x.who === i).pop(); return !l ? (c.turn === i ? '考え中' : '') : l.pass ? 'パス' : `${K.RANKS[K.rankOf(l.cards[0])]} を${l.cards.length}枚`; };
+      const did = (i) => { if(c.fallen === i) return '<b class="down">4位 都落ち</b>'; if(c.finished.includes(i)) return `<b class="up">${c.finished.indexOf(i) + 1}位 上がり</b>`; const l = now.filter((x) => x.who === i).pop(); return !l ? (c.turn === i ? '考え中' : '') : l.pass ? 'パス' : `${K.RANKS[K.rankOf(l.cards[0])]} を${l.cards.length}枚`; };
       const why = !mine ? '' : picked.length ? K.whyNot(G, 0, picked) : c.trick && !legal.size ? '出せるカードがありません。パスしてください' : 'カードを選んでください';
-      const state = c.finished.includes(0) ? `あなたは${c.finished.indexOf(0) + 1}位で上がり。残りの勝負を待っています` : mine ? 'あなたの番' : `${nameOf(c.turn)} の番`;
+      const state = c.fallen === 0 ? '都落ち… あなたは4位。残りの勝負を待っています' : c.finished.includes(0) ? `あなたは${c.finished.indexOf(0) + 1}位で上がり。残りの勝負を待っています` : mine ? 'あなたの番' : `${nameOf(c.turn)} の番`;
       return `${bar()}<div class="seats">${[1, 2, 3].map((i) => `<div class="seat${c.turn === i ? ' turn' : ''}">${Retro.image(faces[i], 2, 'face')}<div>${nameOf(i)} <small class="dim style">${styles[G.players[i].style]}</small></div><div class="left">残り <b>${G.players[i].hand.length}</b>枚</div><div>${did(i)}</div></div>`).join('')}</div>
         <div class="felt${upside ? ' upside' : ''}"><div>${upside ? '強さ 2 ＜ A ＜ … ＜ 4 ＜ 3（逆！）' : '強さ 3 ＜ … ＜ K ＜ A ＜ 2'}</div>
           ${c.revolution || c.back || c.lock ? `<div class="flags">${c.revolution ? '<span>革命中</span>' : ''}${c.back ? '<span>11バック中</span>' : ''}${c.lock ? `<span>${[...c.lock].map((x) => K.SUITS[x]).join('')}しばり</span>` : ''}</div>` : ''}
@@ -125,7 +125,7 @@
           <div class="row controls"><p class="reason" role="status"><b>${state}</b><br /><span class="dim">${why || (mine ? `${K.RANKS[K.rankOf(picked[0])]} を${picked.length}枚出します` : '')}</span></p>
           <button type="button" data-do="clear" ${picked.length ? '' : 'disabled'}>選択解除</button><button type="button" data-do="pass" ${mine && c.trick ? '' : 'disabled'}>パス</button><button type="button" class="main" data-do="play" ${mine && picked.length && !why ? '' : 'disabled'}>出す</button></div></div>`;
     },
-    CARD_RESULT: () => `${bar()}<div class="sheet"><h2>第${G.round}期の大富豪　あなたは${me().rank}位</h2><div class="scroll"><table><tr><th>順位</th><th>報酬</th><th>現金</th><th>総資産</th></tr>${G.card.finished.map((who, i) => `<tr class="${who ? '' : 'me'}"><td>${i + 1}位 ${nameOf(who)}</td><td>${signed(R.rewards[i])}</td><td>${cr(G.players[who].cash)}</td><td>${cr(K.assets(G.players[who]))}</td></tr>`).join('')}</table></div></div>${go(G.round === R.rounds ? '決算へ' : G.round === R.rounds - 1 ? '最後の期へ' : '市場へ')}`,
+    CARD_RESULT: () => `${bar()}<div class="sheet"><h2>第${G.round}期の大富豪　あなたは${me().rank}位</h2><div class="scroll"><table><tr><th>順位</th><th>報酬</th><th>現金</th><th>総資産</th></tr>${G.card.finished.map((who, i) => `<tr class="${who ? '' : 'me'}"><td>${i + 1}位 ${nameOf(who)}${G.card.fallen === who ? '<br /><small class="down">都落ち</small>' : ''}</td><td>${signed(R.rewards[i])}</td><td>${cr(G.players[who].cash)}</td><td>${cr(K.assets(G.players[who]))}</td></tr>`).join('')}</table></div></div>${go(G.round === R.rounds ? '決算へ' : G.round === R.rounds - 1 ? '最後の期へ' : '市場へ')}`,
     MARKET_SELECT(){
       const f = R.forecasts[G.forecast], p = me(), full = p.contracts.length >= R.slots;
       if(bid && !G.offers.includes(bid.def)) bid = null;

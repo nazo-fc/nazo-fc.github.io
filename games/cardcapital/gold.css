@@ -21,7 +21,7 @@ h2,h3,b,th,.up,.down,tr.me,button.main{font-weight:400}
 .felt.upside{background:#7a1060 radial-gradient(#9a2080 25%,transparent 27%) 0 0/14px 14px}
 .win{display:flex; align-items:center; gap:14px} .win .hero{margin:0; animation:none}
 fieldset .choice{padding:5px 0}
-@media (max-width:480px){.sheet h2{margin:-10px -12px 8px} .seat .face{width:33px; height:33px; margin-right:4px} .card{font-size:1.45rem}}
+@media (max-width:480px){.sheet h2{margin:-10px -12px 8px} .seat .face{width:28px; height:28px; margin-right:2px} .seat{font-size:.85rem} .seat b{font-size:1rem} .seat .left{letter-spacing:-.04em} .card{font-size:1.45rem}}
 @media (max-height:480px){.seat .face{display:none} .logo{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.call{animation:none}}
 @media (max-width:360px){.bar{font-size:.75rem} .seat .face{display:none} .seat{line-height:1.4} .seat>div{white-space:nowrap} .felt{line-height:1.3}}

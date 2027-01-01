@@ -17,6 +17,7 @@ const CapitalCore = (() => {
     // 大富豪のローカルルール。on は最初から入れておくもの
     local: {
       trade: { name: 'カード交換', on: true, text: '2期目から、前の期の4位は強い2枚を1位に、3位は強い1枚を2位に渡す。勝った方は好きなカードを同じ枚数返す' },
+      fall: { name: '都落ち', on: true, text: '前の期の1位は、ほかの人に先に上がられたら、その場で4位になる' },
       eight: { name: '8切り', on: true, text: '8を出すと場が流れ、出した人からもう一度始まる' },
       jack: { name: 'イレブンバック', on: true, text: 'Jを出すと、場が流れるまで強さが逆になる' },
       five: { name: '5飛ばし', on: false, text: '5を出した枚数だけ、次の人を飛ばす' },
@@ -35,6 +36,8 @@ const CapitalCore = (() => {
 
   /* ---------- 大富豪 ---------- */
   const suitsOf = (cards) => cards.map(suitOf).sort().join('');
+  // 上がったか、都落ちで抜けたか
+  const isOut = (c, i) => c.finished.includes(i) || c.fallen === i;
   // いま強さが逆か。革命とイレブンバックが重なると元に戻る
   const flipped = (c) => c.revolution !== !!c.back;
   // 出せない理由。出せるなら null。revolution は「いま逆か」、lock はしばりのマーク（なければ null）
@@ -68,7 +71,7 @@ const CapitalCore = (() => {
     draw(G, 'deck', (r) => { for(let i = 51; i > 0; i--){ const j = r.int(0, i); [deck[i], deck[j]] = [deck[j], deck[i]]; } });
     G.players.forEach((p, i) => { p.hand = deck.slice(i * 13, i * 13 + 13).sort((a, b) => a - b); });
     const lead = G.round === 1 ? G.players.findIndex((p) => p.hand.includes(1)) : G.players.findIndex((p) => p.rank === 4); // 1 = 3♦
-    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, played: [], log: [] };
+    G.card = { turn: lead, trick: null, last: null, passed: [], finished: [], revolution: false, back: false, lock: null, fallen: null, gone: [], played: [], log: [] };
     G.trade = [];
     if(!(G.local || {}).trade || G.round === 1){ G.phase = 'CARD_PLAY'; return; }
     // 負けた方の強いカードは自動で渡る。勝った方がCPUなら、お返しもその場で決める
@@ -100,10 +103,10 @@ const CapitalCore = (() => {
     return [...hand].sort((a, b) => cost(a) - cost(b) || a - b).slice(0, G.trade.find((e) => e.winner === who).count);
   }
   function moveOn(G, skip = 0, cut = false){
-    const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !c.finished.includes(i));
+    const c = G.card, waiting = [1, 2, 3].map((n) => (c.turn + n) % 4).filter((i) => i !== c.last && !c.passed.includes(i) && !isOut(c, i));
     if(!cut && waiting.length > skip){ c.turn = waiting[skip]; return; }
     // 場が流れる
-    const lead = c.finished.includes(c.last) ? nextOf(c.last, (i) => !c.finished.includes(i)) : c.last;
+    const lead = c.finished.includes(c.last) ? nextOf(c.last, (i) => !isOut(c, i)) : c.last;
     c.trick = null; c.last = null; c.passed = []; c.back = false; c.lock = null; c.turn = lead; c.log.push({ clear: true, lead });
   }
   function play(G, who, cards){
@@ -118,8 +121,15 @@ const CapitalCore = (() => {
     c.trick = [...cards]; c.last = who; c.played.push(...cards);
     if(cards.length === 4) c.revolution = !c.revolution;
     c.log.push({ who, cards: [...cards], revolution: cards.length === 4, cut, back, lock, skip });
-    if(!p.hand.length) c.finished.push(who);
-    if(c.finished.length === 3){ c.finished.push([0, 1, 2, 3].find((i) => !c.finished.includes(i))); settleCards(G); }
+    if(!p.hand.length){
+      c.finished.push(who);
+      const king = G.round > 1 ? G.players.findIndex((x) => x.rank === 1) : -1; // rank はまだ前の期の順位
+      if(local.fall && c.finished.length === 1 && king >= 0 && king !== who){ // 残した手札は伏せたまま抜く（CPUにも見せない）
+        c.fallen = king; c.gone = G.players[king].hand; G.players[king].hand = []; c.log[c.log.length - 1].fall = king;
+      }
+    }
+    const rest = [0, 1, 2, 3].filter((i) => !isOut(c, i));
+    if(rest.length === 1){ c.finished.push(rest[0]); if(c.finished.length === 3) c.finished.push(c.fallen); settleCards(G); }
     else moveOn(G, skip, cut);
     return null;
   }
@@ -257,7 +267,7 @@ const CapitalCore = (() => {
      CPUに渡すのは下の「見えているもの」だけ。他人の手札、先の乱数、人の未確定の入札は入れない。 */
   function cardView(G, who){
     const c = G.card;
-    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, back: !!c.back, lock: c.lock || null, local: { ...G.local }, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !c.finished.includes(i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
+    return { hand: [...G.players[who].hand], trick: c.trick && [...c.trick], revolution: c.revolution, back: !!c.back, lock: c.lock || null, local: { ...G.local }, played: [...c.played], counts: G.players.map((p) => p.hand.length), others: [0, 1, 2, 3].filter((i) => i !== who && !isOut(c, i) && !c.passed.includes(i)).length, difficulty: G.difficulty };
   }
   function chooseCards(view, r){
     const { hand, trick, revolution, local } = view, now = flipped(view), sets = legalSets(hand, trick, now, view.lock), W = R.ai;
@@ -332,7 +342,7 @@ const CapitalCore = (() => {
         if(typeof p.cpu !== 'boolean' || !R.ai.style[p.style] || !Array.isArray(p.history) || p.ranks.length !== G.round - (['ROUND_START', 'CARD_TRADE', 'CARD_PLAY'].includes(G.phase) ? 1 : 0)) return '記録が足りません';
       }
       if(G.card){
-        const all = [...G.players.flatMap((p) => p.hand), ...G.card.played];
+        const all = [...G.players.flatMap((p) => p.hand), ...G.card.played, ...(G.card.gone || [])];
         if(all.length !== 52 || new Set(all).size !== 52 || all.some((c) => !Number.isInteger(c) || c < 0 || c > 51)) return 'カードが正しくありません';
         if(G.phase === 'CARD_PLAY' && !G.players[G.card.turn].hand.length) return '手番が正しくありません';
       }
