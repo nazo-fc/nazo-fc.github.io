@@ -12,7 +12,7 @@ NAZO.FC
 - game.html          ゲーセン（ゲームの入口。各ゲームは games/ に1つずつ置く）
 - games/hariana/   針穴通し（元 PULSE COURIER。games/pulsecourier/ は転送だけ）
 - games/signalshift/ orbitrelay/ skyparcel/  同上（ビリビリ畳、出稼ぎ宇宙人、空飛ぶおばちゃん）
-- games/cardcapital/   同上（成金大富豪）
+- games/cardcapital/   同上（弱肉強食大富豪）
 - games/ironharbor/   同上（ヒゲ提督）
 - games/shatterdrive/   同上（街ごと解体屋）
 - games/common/      上の3本が使う共通の枠（画面遷移・保存・音）と画面テスト

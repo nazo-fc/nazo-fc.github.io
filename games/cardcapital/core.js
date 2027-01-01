@@ -1,4 +1,4 @@
-/* 成金大富豪 のルール（大富豪、契約、景気、入札、シーズン進行）とCPU。画面には触らない。
+/* 弱肉強食大富豪 のルール（大富豪、契約、景気、入札、シーズン進行）とCPU。画面には触らない。
    状態 G は JSON にそのまま書けるので、保存・復元はそのまま行える。 */
 const CapitalCore = (() => {
   const Random = typeof NazoRandom !== 'undefined' ? NazoRandom : require('../common/random.js');
